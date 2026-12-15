@@ -116,6 +116,18 @@ hr{border:0;border-top:1.5px solid var(--ink);margin:16px 0}
 .hbar .tr .f{position:absolute;left:0;top:2px;bottom:2px;border-radius:0 4px 4px 0;background:var(--ink)}
 .hbar .tr .f.sm{background:repeating-linear-gradient(45deg,#8a8a8a 0 4px,#c9c9c9 4px 8px)}
 .hbar .tr .ref{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:var(--late)}
+/* modo sem pessoas: esconde tudo que depende de quem fez */
+body.sem-pessoas .pp-only{display:none!important}
+/* painel */
+.ht{border-collapse:separate;border-spacing:0}
+.ht td.c{text-align:center;font-variant-numeric:tabular-nums;font-weight:600;min-width:62px;border-left:1px solid #fff}
+.ht td.c small{display:block;font-weight:400;font-size:10px;opacity:.75}
+.ht td.c.vz{color:#b5b3ad;font-weight:400}
+.ht tr.it{cursor:pointer}
+.ht tr.it:hover td.nm{text-decoration:underline}
+.ht tr.sel td.nm{box-shadow:inset 4px 0 0 var(--ink);font-weight:700}
+.ht td.nm{white-space:nowrap}
+.spk{display:block}
 details.tab-view summary{cursor:pointer;font-size:12px;font-weight:700;margin-top:8px}
 .foot{font:11px var(--sans);color:var(--mut);text-align:center;padding:10px 0 24px}
 @media (max-width:640px){
@@ -149,19 +161,33 @@ details.tab-view summary{cursor:pointer;font-size:12px;font-weight:700;margin-to
     <button class="sm" onclick="window.print()">Imprimir</button>
   </div>
   <nav id="nav">
-    <button data-tab="lancar" class="on">Lançar</button>
+    <button data-tab="painel" class="on">Painel de tempos</button>
+    <button data-tab="lancar">Lançar</button>
     <button data-tab="plan">Planejado × realizado</button>
-    <button data-tab="pessoas">Pessoas × praças</button>
-    <button data-tab="evolucao">Evolução</button>
-    <button data-tab="dias">Dias</button>
-    <button data-tab="padrao">Tempos-padrão</button>
+    <button data-tab="pessoas" class="pp-only">Pessoas × praças</button>
+    <button data-tab="evolucao" class="pp-only">Evolução por pessoa</button>
+    <button data-tab="dias" class="pp-only">Dias</button>
+    <button data-tab="padrao" class="pp-only">Tempos-padrão</button>
     <button data-tab="dados">Dados e importação</button>
   </nav>
 </header>
 <main>
 
+<!-- ============ PAINEL DE TEMPOS ============ -->
+<section class="tab on" id="t-painel">
+  <div class="card no-print">
+    <div class="row">
+      <div><span class="lbl">Mostrar</span><br><div class="seg" id="pn-grupo"><button type="button" data-v="montado">Montados · un/h</button><button type="button" data-v="prep">PREPs · kg/h</button></div></div>
+      <label>Praça / posto<select id="pn-praca"></select></label>
+      <label>De<input type="date" id="pn-de"></label>
+      <label>Até<input type="date" id="pn-ate"></label>
+    </div>
+  </div>
+  <div id="pn-out"></div>
+</section>
+
 <!-- ============ 1. LANÇAR ============ -->
-<section class="tab on" id="t-lancar">
+<section class="tab" id="t-lancar">
   <div class="card no-print">
     <h2 id="f-titulo">Lançar realizado</h2>
     <form id="f" autocomplete="off">
@@ -187,7 +213,7 @@ details.tab-view summary{cursor:pointer;font-size:12px;font-weight:700;margin-to
           <label>Kg feitos<input type="number" inputmode="decimal" min="0" step="0.01" id="f-kg"></label>
         </div>
       </div>
-      <div style="margin-top:12px">
+      <div style="margin-top:12px" class="pp-only">
         <span class="lbl">Pessoas no prato</span>
         <div id="f-pess" class="chips"></div>
         <div class="row">
@@ -343,6 +369,12 @@ details.tab-view summary{cursor:pointer;font-size:12px;font-weight:700;margin-to
   </div>
 
   <div class="card">
+    <h2>Análises por pessoa</h2>
+    <label class="chk"><input type="checkbox" id="cf-pessoas"> Mostrar pessoas (formulário, rankings, eficiência por pessoa e tempos-padrão)</label>
+    <p class="note">Desligado: a ferramenta mede o ritmo de cada linha (unidades ou kg por hora, do início ao fim), sem considerar quantas pessoas trabalharam. Os nomes já lançados continuam guardados no backup.</p>
+  </div>
+
+  <div class="card pp-only">
     <h2>Pessoas</h2>
     <div class="row">
       <label class="grow">Nome<input id="ps-nome"></label>
@@ -452,6 +484,8 @@ function migrar(s){const d=defaults();s.config={...d.config,...(s.config||{})};s
   s.prepCatalogo=s.prepCatalogo||{};s.ui=s.ui||{};return s;}
 function carregar(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.versao)return migrar(s);}catch(e){}return defaults();}
 let S=carregar();
+const porPessoa=()=>S.config.porPessoa===true;
+function aplicarModo(){document.body.classList.toggle('sem-pessoas',!porPessoa());}
 function salvar(){invalidar();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert('Não foi possível salvar no navegador ('+e.message+'). Exporte um backup agora.');}}
 
 /* ================= PESSOAS ================= */
@@ -499,8 +533,26 @@ function calcReg(r){
   if(!pp.length)return{ok:false,motivo:'sem pessoas',a:iv.a,b:iv.b,dur:iv.dur};
   return{ok:true,a:iv.a,b:iv.b,dur:iv.dur,pp,pm:pp.reduce((s,p)=>s+p.min,0),pmBruto:pp.reduce((s,p)=>s+p.bruto,0),compart};
 }
+/* ritmo da linha: quantidade ÷ duração do bloco (início → fim), sem considerar pessoas */
+function duracao(r){const a=toMin(r.inicio),b0=toMin(r.fim);if(a==null)return{ok:false,motivo:'sem início'};if(b0==null)return{ok:false,motivo:'sem fim',a};
+  let b=b0;if(b<a)b+=1440;if(b===a)return{ok:false,motivo:'início = fim',a,b};return{ok:true,a,b,dur:b-a};}
+// nomes de PREP que mudaram de uma folha para outra (mesmo preparo)
+const ALIAS_PREP={'camarao tartar spicy':'Recheio camarão tartar spicy','recheio maki philadelphia':'Recheio Philadelphia maki','recheio onigiri cogumelo assado':'Recheio cogumelo assado',
+  'recheio onigiri frango teriyaki':'Recheio frango teriyaki','recheio onigiri salmao philadelphia':'Recheio Philadelphia onigiri','maionese a base de leite':'Maionese base leite',
+  'cebola roxa limpa':'Cebola roxa','manga limpa':'Manga'};
+const canonPrep=n=>{const t=String(n||'').trim();return ALIAS_PREP[norm(t)]||t;};
+let _rit=null;
+function ritmos(){ // uma linha por produto (montado) ou PREP com tempo e quantidade
+  if(_rit)return _rit;const out=[];
+  for(const r of S.registros){const d=duracao(r);if(!d.ok)continue;
+    if(r.tipo==='montado'){for(const it of r.itens||[]){const q=+it.qtd,p=PROD[it.produtoId];if(!(q>0)||!p)continue;
+      out.push({r,tipo:'montado',data:r.data,praca:p.praca,key:p.id,nome:p.nome,qtd:q,dur:d.dur,v:q/d.dur*60,dupla:!!r.dupla});}}
+    else{const kg=+r.kg;if(!(kg>0))continue;const nm=canonPrep(r.prep);
+      out.push({r,tipo:'prep',data:r.data,praca:r.praca||S.prepCatalogo[r.prep]||'(sem posto)',key:'p:'+norm(nm),nome:nm,qtd:kg,dur:d.dur,v:kg/d.dur*60});}}
+  return _rit=out;
+}
 let _obs=null;
-function invalidar(){_obs=null;_ovl=null;}
+function invalidar(){_obs=null;_ovl=null;_rit=null;}
 function observacoes(){
   if(_obs)return _obs; const out=[];
   for(const r of S.registros){const c=calcReg(r);if(!c.ok)continue;
@@ -576,10 +628,11 @@ function matchItens(prato,qtdTxt,hint){ // retorna {itens:[{produtoId,qtd,txt}],
 }
 
 /* ================= NAVEGAÇÃO ================= */
-let aba='lancar';
+let aba='painel';
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;aba=b.dataset.tab;
   $$('#nav button').forEach(x=>x.classList.toggle('on',x===b));$$('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+aba));render();window.scrollTo(0,0);});
-function render(){invalidar();({lancar:renderLancar,plan:renderPlan,pessoas:renderPessoas,evolucao:renderEvolucao,dias:renderDias,padrao:renderPadrao,dados:renderDados})[aba]();}
+function render(){invalidar();aplicarModo();if(!porPessoa()&&['pessoas','evolucao','dias','padrao'].includes(aba)){aba='painel';$$('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===aba));$$('section.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+aba));}
+  ({painel:renderPainel,lancar:renderLancar,plan:renderPlan,pessoas:renderPessoas,evolucao:renderEvolucao,dias:renderDias,padrao:renderPadrao,dados:renderDados})[aba]();}
 
 /* ================= 1. LANÇAR ================= */
 const F={editId:null,tipo:'montado',praca:S.ui.praca||'Poke',pess:new Map()};
@@ -619,7 +672,12 @@ function lerForm(){
   return r;
 }
 function previewForm(){
-  const r=lerForm();const s=resumoReg(r);const w=[];
+  const r=lerForm();
+  if(!porPessoa()){const d=duracao(r);$('#f-warn').innerHTML='';
+    if(!d.ok){$('#f-calc').innerHTML=d.motivo==='sem fim'?'<b>Em andamento</b> — informe o fim para calcular.':'';return;}
+    $('#f-calc').innerHTML=`Duração <b>${d.dur} min</b> · `+(r.tipo==='montado'?((r.itens||[]).filter(i=>+i.qtd>0&&PROD[i.produtoId]).map(i=>`${esc(PROD[i.produtoId].nome)}: <b>${fmtN(i.qtd/d.dur*60,0)} un/h</b>`).join(' · ')||'informe a quantidade'):(+r.kg>0?`<b>${fmtN(r.kg/d.dur*60,1)} kg/h</b>`:'informe os kg feitos'));
+    return;}
+  const s=resumoReg(r);const w=[];
   if(!s.c.ok)$('#f-calc').innerHTML=s.c.motivo==='sem fim'?'<b>Em andamento</b> — informe o fim para calcular.':'';
   else if(r.tipo==='montado'){
     $('#f-calc').innerHTML=`Duração <b>${s.c.dur} min</b> · ${s.c.pp.length} pessoa(s) · ${fmtN(s.c.pm,0)} min-pessoa${s.c.compart?` (de ${fmtN(s.c.pmBruto,0)}: parte do tempo dividida com outro prato simultâneo)`:''}<br>`+
@@ -655,6 +713,7 @@ function renderLancar(){
   const d=$('#f-data').value;$('#lista-data').textContent='— '+DOW[dow(d)]+' '+fmtDataL(d);
   const regs=S.registros.filter(r=>r.data===d).sort((a,b)=>(toMin(a.inicio)??0)-(toMin(b.inicio)??0));
   if(!regs.length){$('#lista').innerHTML='<p class="muted">Nenhum registro neste dia.</p>';return;}
+  if(!porPessoa()){$('#lista').innerHTML=listaSemPessoas(regs);return;}
   $('#lista').innerHTML='<div class="tw"><table><thead><tr><th>Horário</th><th>Praça</th><th>Prato / PREP</th><th class="n">Qtd</th><th>Pessoas</th><th class="n">Min</th><th class="n">s/un</th><th class="n">un/h ou kg/h por pessoa</th><th class="n">Eficiência</th><th class="no-print"></th></tr></thead><tbody>'+
    regs.map(r=>{const s=resumoReg(r);const ok=s.c.ok;
      const nomes=r.tipo==='montado'?(r.itens||[]).map(i=>esc(PROD[i.produtoId]?.nome||i.produtoId)).join(' + ')+(r.remessa?` <span class="tag-small">R${r.remessa}</span>`:''):esc(r.prep||'(sem nome)');
@@ -664,6 +723,16 @@ function renderLancar(){
      if(ok&&r.tipo==='prep')prod=fmtN(s.kgh,2)+' kg/h';
      return`<tr><td>${esc(r.inicio||'?')}–${esc(r.fim||'…')}${!ok?`<br><span class="pill p-none">${esc(s.c.motivo)}</span>`:''}</td><td>${esc(r.praca)}</td><td>${nomes}${r.obs?`<br><span class="small muted">${esc(r.obs)}</span>`:''}</td><td class="n">${qtd}</td><td>${esc(pessoasTxt(r.pessoas))}</td><td class="n">${ok?s.c.dur:'—'}</td><td class="n">${sun}</td><td class="n">${prod}</td><td class="n">${eff}</td>
      <td class="no-print" style="white-space:nowrap">${!r.fim?`<button class="sm" data-fin="${r.id}">Finalizar agora</button> `:''}<button class="lnk" data-ed="${r.id}">editar</button><button class="lnk" data-dup="${r.id}">duplicar</button><button class="lnk dng" data-del="${r.id}">excluir</button></td></tr>`;}).join('')+'</tbody></table></div><p class="note">s/un = minutos × pessoas ÷ quantidade, em segundos. Nas duplas de poke, cada produto usa o tempo do bloco inteiro. Eficiência = tempo-padrão ÷ tempo real.</p>';
+}
+function acoesReg(r){return`<td class="no-print" style="white-space:nowrap">${!r.fim?`<button class="sm" data-fin="${r.id}">Finalizar agora</button> `:''}<button class="lnk" data-ed="${r.id}">editar</button><button class="lnk" data-dup="${r.id}">duplicar</button><button class="lnk dng" data-del="${r.id}">excluir</button></td>`;}
+function listaSemPessoas(regs){
+  return'<div class="tw"><table><thead><tr><th>Horário</th><th>Praça / posto</th><th>Prato / PREP</th><th class="n">Qtd</th><th class="n">Min</th><th class="n">Ritmo da linha</th><th class="no-print"></th></tr></thead><tbody>'+
+   regs.map(r=>{const d=duracao(r);
+     const nomes=r.tipo==='montado'?(r.itens||[]).map(i=>esc(PROD[i.produtoId]?.nome||i.produtoId)).join(' + ')+(r.remessa?` <span class="tag-small">R${r.remessa}</span>`:''):esc(r.prep||'(sem nome)');
+     const qtd=r.tipo==='montado'?(r.itens||[]).map(i=>fmtN(i.qtd)).join(' + '):fmtN(r.kg,2)+' kg';
+     const rit=!d.ok?'—':r.tipo==='montado'?(r.itens||[]).map(i=>+i.qtd>0?fmtN(i.qtd/d.dur*60,0):'—').join(' / ')+' un/h':(+r.kg>0?fmtN(r.kg/d.dur*60,1)+' kg/h':'informe os kg');
+     return`<tr><td>${esc(r.inicio||'?')}–${esc(r.fim||'…')}${!d.ok?`<br><span class="pill p-none">${esc(d.motivo)}</span>`:''}</td><td>${esc(r.praca)}</td><td>${nomes}${r.obs?`<br><span class="small muted">${esc(r.obs)}</span>`:''}</td><td class="n">${qtd}</td><td class="n">${d.ok?d.dur:'—'}</td><td class="n"><b>${rit}</b></td>${acoesReg(r)}</tr>`;}).join('')+
+   '</tbody></table></div><p class="note">Ritmo da linha = quantidade ÷ horas do início ao fim (montados em unidades por hora, PREPs em kg por hora), sem considerar quantas pessoas trabalharam. Nas duplas de poke, cada produto usa o tempo do bloco inteiro.</p>';
 }
 function agoraHM(){const d=new Date();return pad2(d.getHours())+':'+pad2(d.getMinutes());}
 function initLancar(){
@@ -777,10 +846,10 @@ function renderPlan(){
    `<div class="kpi"><div class="k">Duração dos PREPs (meta ${fmtN(S.config.metaPrepH,1)} h)</div><div class="v">${fmtDur(durP)}</div><div class="d">${durP==null?'sem registro':`${fmtMin(A.prepIni)} → ${fmtMin(A.prepFim)}`}</div></div>`+
    '</div>';
   if(A.makiAviso)h+=`<div class="warnbox">${esc(A.makiAviso)}</div>`;
-  h+='<div class="card"><h2>Montados por praça</h2><div class="legend"><span><i style="background:var(--okbg)"></i>no prazo</span><span><i style="background:var(--warnbg)"></i>até 15 min de atraso</span><span><i style="background:var(--latebg)"></i>mais de 15 min</span><span><i style="background:var(--nonebg)"></i>sem registro / sem previsto</span></div><div class="tw"><table><thead><tr><th>Prato</th><th>Curva</th><th class="n">Qtd B1 / dia</th><th class="n">Qtd real</th><th>Início prev → real</th><th>Fim prev → real</th><th>Envio prev → real</th><th>Remessa 1</th><th>Pessoas previstas</th><th>Pessoas reais</th></tr></thead><tbody>';
+  h+='<div class="card"><h2>Montados por praça</h2><div class="legend"><span><i style="background:var(--okbg)"></i>no prazo</span><span><i style="background:var(--warnbg)"></i>até 15 min de atraso</span><span><i style="background:var(--latebg)"></i>mais de 15 min</span><span><i style="background:var(--nonebg)"></i>sem registro / sem previsto</span></div><div class="tw"><table><thead><tr><th>Prato</th><th>Curva</th><th class="n">Qtd B1 / dia</th><th class="n">Qtd real</th><th>Início prev → real</th><th>Fim prev → real</th><th>Envio prev → real</th><th>Remessa 1</th><th class="pp-only">Pessoas previstas</th><th class="pp-only">Pessoas reais</th><th class="n">un/h da linha</th></tr></thead><tbody>';
   for(const pc of PRACAS){const ls=A.linhas.filter(l=>PROD[l.pid]?.praca===pc);if(!ls.length)continue;
     ls.sort((a,b)=>(a.iniP??a.iniR??9999)-(b.iniP??b.iniR??9999));
-    h+=`<tr class="grp"><td colspan="10">${pc}</td></tr>`;
+    h+=`<tr class="grp"><td colspan="11">${pc}</td></tr>`;
     for(const l of ls){const st=!l.temReal?'none':l.pl?statusDesvio(l.dFim):'none';
       const pp=l.pl?l.pl.pessoas||[]:[];const pr2=l.pessR||[];
       const nP=new Set(pp.map(norm)),nR=new Set(pr2.map(norm));
@@ -792,20 +861,22 @@ function renderPlan(){
       <td>${fmtMin(l.fimP)} → ${l.temReal?(l.fimR!=null?fmtMin(l.fimR):'…'):'sem registro'} ${l.dFim!=null?pillDesvio(l.dFim):''}</td>
       <td>${fmtMin(l.envioP)} → ${l.temReal?(l.envioR!=null?fmtMin(l.envioR)+(l.envioCalc?' <span class="tag-small" title="próximo envio após o fim">calc.</span>':''):(l.fimR!=null?'após o último envio':'…')):'sem registro'} ${l.dEnvio!=null?pillDesvio(l.dEnvio):''}</td>
       <td>${ehR1(l.pl)?(!l.temReal?'sem registro':l.r1Hora!=null?`${fmtMin(l.r1Hora)} <span class="pill p-${l.r1Ok?'ok':'late'}">${l.r1Ok?'no prazo':'após '+esc(S.config.prazoR1)}</span>`:'<span class="pill p-none">qtd. B1 não atingida</span>'):'—'}</td>
-      <td>${fmtPess(pp,nR)} <span class="muted small">(${pp.length})</span></td><td>${l.temReal?fmtPess(pr2,nP)+` <span class="muted small">(${pr2.length})</span>`:'sem registro'}</td></tr>`;}
+      <td class="pp-only">${fmtPess(pp,nR)} <span class="muted small">(${pp.length})</span></td><td class="pp-only">${l.temReal?fmtPess(pr2,nP)+` <span class="muted small">(${pr2.length})</span>`:'sem registro'}</td>
+      <td class="n">${(()=>{let q=0,m=0;for(const e of l.ent)if(e.a!=null&&e.b!=null&&e.b>e.a&&e.qtd>0){q+=e.qtd;m+=e.b-e.a;}return m>0?fmtN(q/m*60,0):'—';})()}</td></tr>`;}
   }
   h+='</tbody></table></div><p class="note">Início real = primeiro início do prato no dia; fim real = último fim. Envio "calc." = próximo envio depois do fim (horários de envio configurados), usado quando o envio real não foi informado. A remessa 1 conta como pronta quando a soma das quantidades finalizadas atinge a QTD. BLOCO 1. Nomes sublinhados aparecem só em uma das listas.</p></div>';
   // PREPs
   const pp=S.planoPrep.filter(p=>p.data===d);
   if(pp.length||A.preps.length){
     const usados=new Set();
-    h+='<div class="card"><h2>PREPs</h2><div class="tw"><table><thead><tr><th>Posto</th><th>PREP</th><th>Planejado</th><th>Lotes</th><th class="n">Kg feitos</th><th>Início → fim</th><th>Pessoas</th><th class="n">kg/h por pessoa</th></tr></thead><tbody>';
+    h+='<div class="card"><h2>PREPs</h2><div class="tw"><table><thead><tr><th>Posto</th><th>PREP</th><th>Planejado</th><th>Lotes</th><th class="n">Kg feitos</th><th>Início → fim</th><th class="pp-only">Pessoas</th><th class="n pp-only">kg/h por pessoa</th><th class="n">kg/h da linha</th></tr></thead><tbody>';
     const linha=(pl,regs)=>{const kg=regs.reduce((s,r)=>s+(+r.kg||0),0);const ok=regs.map(r=>resumoReg(r)).filter(s=>s.c.ok&&s.kgh!=null);
       const pm=ok.reduce((s,x)=>s+x.c.pm,0),kgok=regs.filter(r=>calcReg(r).ok).reduce((s,r)=>s+(+r.kg||0),0);
       const ini=regs.map(r=>toMin(r.inicio)).filter(x=>x!=null),fim=regs.map(r=>calcReg(r).b).filter(x=>x!=null);
       return`<tr class="${regs.length?'':'st-none'}"><td>${esc(pl?.posto||regs[0]?.praca||'')}</td><td>${esc(pl?.prep||regs[0]?.prep)}${!pl?' <span class="tag-small">não planejado</span>':''}</td><td>${esc(pl?.qtd||'—')}</td><td>${esc(pl?.lotes||'—')}</td>
       <td class="n">${regs.length?fmtN(kg,2):'sem registro'}</td><td>${regs.length?fmtMin(ini.length?Math.min(...ini):null)+' → '+fmtMin(fim.length?Math.max(...fim):null):'sem registro'}</td>
-      <td>${regs.length?esc([...new Set(regs.flatMap(r=>(r.pessoas||[]).map(p=>p.nome)))].join(', ')):'—'}</td><td class="n">${pm>0?fmtN(kgok/(pm/60),2):'—'}</td></tr>`;};
+      <td class="pp-only">${regs.length?esc([...new Set(regs.flatMap(r=>(r.pessoas||[]).map(p=>p.nome)))].join(', ')):'—'}</td><td class="n pp-only">${pm>0?fmtN(kgok/(pm/60),2):'—'}</td>
+      <td class="n">${(()=>{let k=0,m=0;for(const r of regs){const d=duracao(r);if(d.ok&&+r.kg>0){k+=+r.kg;m+=d.dur;}}return m>0?fmtN(k/m*60,1):'—';})()}</td></tr>`;};
     for(const p of pp){const regs=A.preps.filter(r=>norm(r.prep)===norm(p.prep));regs.forEach(r=>usados.add(r.id));h+=linha(p,regs);}
     const resto={};for(const r of A.preps)if(!usados.has(r.id))(resto[norm(r.prep)]=resto[norm(r.prep)]||[]).push(r);
     for(const k in resto)h+=linha(null,resto[k]);
@@ -1014,6 +1085,80 @@ function renderEvolucao(){
   $('#ev-out').innerHTML=h;ligarCharts($('#ev-out'));
 }
 function initEvolucao(){['#ev-de','#ev-ate','#ev-prod','#ev-pessoa'].forEach(s=>$(s).addEventListener('change',()=>{if(s==='#ev-prod')S.ui.evProd=$(s).value;if(s==='#ev-pessoa')S.ui.evPessoa=$(s).value;renderEvolucao();}));}
+
+/* ================= PAINEL DE TEMPOS (sem pessoas) ================= */
+const PAL=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17'];
+function agrega(xs){let q=0,m=0;const ids=new Set();for(const x of xs){q+=x.qtd;m+=x.dur;ids.add(x.r.id);}return m>0?{v:q/m*60,n:ids.size,q,m}:null;}
+function corRitmo(v,media){if(v==null||!media)return'';const t=Math.max(-1,Math.min(1,(v/media-1)/0.35));
+  return`background:${t>=0?`rgba(37,125,224,${(t*0.42).toFixed(3)})`:`rgba(244,114,48,${(-t*0.42).toFixed(3)})`}`;}
+function sparkline(dias,vals,media){const pts=dias.map((d,i)=>[i,vals[d]?.v]).filter(p=>p[1]!=null);if(pts.length<2)return'';
+  const W=96,H=24,lo=Math.min(...pts.map(p=>p[1]),media),hi=Math.max(...pts.map(p=>p[1]),media);const x=i=>2+i*(W-4)/Math.max(1,dias.length-1),y=v=>H-3-(v-lo)/((hi-lo)||1)*(H-6);
+  return`<svg class="spk" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="2" x2="${W-2}" y1="${y(media)}" y2="${y(media)}" stroke="#9c1f17" stroke-width="1" stroke-dasharray="3 3"/><polyline fill="none" stroke="#141414" stroke-width="1.5" points="${pts.map(p=>x(p[0])+','+y(p[1])).join(' ')}"/>${pts.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="2" fill="#141414"/>`).join('')}</svg>`;}
+function renderPainel(){
+  _charts={};const G=S.ui.pnGrupo==='prep'?'prep':'montado';const un=G==='prep'?'kg/h':'un/h';const dec=G==='prep'?1:0;const f=v=>fmtN(v,dec);
+  $$('#pn-grupo button').forEach(b=>b.classList.toggle('on',b.dataset.v===G));
+  const todos=ritmos().filter(o=>o.tipo===G);
+  const datas=[...new Set(todos.map(o=>o.data))].sort();
+  if(!$('#pn-ate').value)$('#pn-ate').value=datas[datas.length-1]||hoje();
+  if(!$('#pn-de').value)$('#pn-de').value=datas[0]||addDias($('#pn-ate').value,-(S.config.nDias-1));
+  const de=$('#pn-de').value,ate=$('#pn-ate').value;
+  const lugares=G==='prep'?POSTOS:PRACAS;
+  const extras=[...new Set(todos.map(o=>o.praca))].filter(p=>!lugares.includes(p));
+  const selPc=$('#pn-praca');const prevPc=S.ui.pnPraca||'';
+  selPc.innerHTML='<option value="">Todas</option>'+[...lugares,...extras].map(p=>`<option ${p===prevPc?'selected':''}>${esc(p)}</option>`).join('');
+  if(![...lugares,...extras].includes(prevPc))selPc.value='';
+  const pc=selPc.value;
+  const obs=todos.filter(o=>noPeriodo(o,de,ate)&&(!pc||o.praca===pc));
+  const regsGrupo=S.registros.filter(r=>r.tipo===G&&noPeriodo(r,de,ate)&&(!pc||r.praca===pc));
+  const fora=regsGrupo.filter(r=>!obs.some(o=>o.r===r)).length;
+  if(!obs.length){$('#pn-out').innerHTML=`<div class="card"><p class="muted">Nenhum ${G==='prep'?'PREP':'montado'} com início, fim e quantidade neste período${pc?' em '+esc(pc):''}.${fora?` ${fora} registro(s) estão sem fim, sem quantidade ou sem kg.`:''}</p></div>`;return;}
+  const dias=[...new Set(obs.map(o=>o.data))].sort();
+  // itens
+  const itens={};for(const o of obs){const it=(itens[o.key]=itens[o.key]||{key:o.key,nome:o.nome,praca:o.praca,xs:[]});it.xs.push(o);it.praca=o.praca;}
+  for(const it of Object.values(itens)){it.tot=agrega(it.xs);it.dia={};for(const d of dias){const a=agrega(it.xs.filter(x=>x.data===d));if(a)it.dia[d]=a;}
+    const ds=Object.keys(it.dia).sort();it.ult=ds[ds.length-1];const ant=agrega(it.xs.filter(x=>x.data!==it.ult));it.var=ant&&it.ult?(it.dia[it.ult].v/ant.v-1)*100:null;}
+  const ordemPc=[...lugares,...extras];
+  const lista=Object.values(itens).sort((a,b)=>ordemPc.indexOf(a.praca)-ordemPc.indexOf(b.praca)||(G==='montado'?PRODUTOS.findIndex(p=>p.id===a.key)-PRODUTOS.findIndex(p=>p.id===b.key):a.nome.localeCompare(b.nome,'pt-BR')));
+  let sel=S.ui.pnItem&&itens[S.ui.pnItem]?S.ui.pnItem:lista[0].key;S.ui.pnItem=sel;
+  // KPIs
+  const tot=agrega(obs);const ultDia=dias[dias.length-1];const aU=agrega(obs.filter(o=>o.data===ultDia)),aA=agrega(obs.filter(o=>o.data!==ultDia));
+  let h='<div class="kpis">'+
+    `<div class="kpi"><div class="k">Ritmo médio no período</div><div class="v">${f(tot.v)} ${un}</div><div class="d">${fmtN(tot.q,G==='prep'?1:0)} ${G==='prep'?'kg':'un'} em ${fmtDur(tot.m)} de linha</div></div>`+
+    `<div class="kpi"><div class="k">Último dia · ${DOW[dow(ultDia)]} ${fmtData(ultDia)}</div><div class="v">${f(aU.v)} ${un}</div><div class="d">${aA?sgn((aU.v/aA.v-1)*100,0)+' contra a média dos outros dias':'primeiro dia com registro'}</div></div>`+
+    `<div class="kpi"><div class="k">Dias com registro</div><div class="v">${dias.length}</div><div class="d">${fmtDataL(dias[0])} a ${fmtDataL(ultDia)}</div></div>`+
+    `<div class="kpi"><div class="k">Registros com tempo</div><div class="v">${new Set(obs.map(o=>o.r.id)).size}</div><div class="d">${fora?fora+' fora do cálculo (sem fim, sem quantidade ou sem kg)':'todos os registros do período entram'}</div></div>`+
+    '</div>';
+  // 1. por praça/posto
+  const grupos=pc?[pc]:ordemPc.filter(p=>obs.some(o=>o.praca===p));
+  const series=grupos.map((g,i)=>{const vals={};for(const d of dias){const a=agrega(obs.filter(o=>o.praca===g&&o.data===d));if(a)vals[d]=a;}return{nome:g,cor:COR[g]||PAL[i%PAL.length],vals};});
+  h+=`<div class="card"><h2>${G==='prep'?'PREPs · kg por hora de linha, por posto':'Montados · unidades por hora de linha, por praça'}</h2>`+
+    lineChart({dias,series,fmt:v=>f(v),titulo:`${un} por dia`})+
+    `<p class="note">Cada ponto = soma ${G==='prep'?'dos kg':'das unidades'} do dia ÷ soma das horas de linha (início → fim de cada registro) ${pc?'de '+esc(pc):'do grupo'}. O total muda com a mistura de ${G==='prep'?'preparos':'pratos'} do dia: para comparar dias, use a tabela por item abaixo.</p></div>`;
+  // 2. tabela item x dia
+  h+=`<div class="card"><h2>${G==='prep'?'Cada PREP · kg/h por dia':'Cada prato · un/h por dia'} <span>clique em uma linha para ver o detalhe</span></h2>
+    <div class="legend"><span><i style="background:rgba(37,125,224,.42)"></i>acima da média do item (mais rápido)</span><span><i style="background:rgba(244,114,48,.42)"></i>abaixo da média do item (mais lento)</span><span><i class="ln" style="background:#9c1f17"></i>média do item na minilinha</span></div>
+    <div class="tw"><table class="ht"><thead><tr><th>${G==='prep'?'PREP':'Prato'}</th>${dias.map(d=>`<th class="n">${DOW[dow(d)]}<br>${fmtData(d)}</th>`).join('')}<th class="n">Média</th><th class="n">Último × antes</th><th>Evolução</th></tr></thead><tbody>`;
+  let pcAtual=null;
+  for(const it of lista){
+    if(!pc&&it.praca!==pcAtual){pcAtual=it.praca;h+=`<tr class="grp"><td colspan="${dias.length+4}">${esc(pcAtual)}</td></tr>`;}
+    h+=`<tr class="it ${it.key===sel?'sel':''}" data-item="${esc(it.key)}"><td class="nm">${esc(it.nome)}</td>${dias.map(d=>{const a=it.dia[d];return a?`<td class="c" style="${corRitmo(a.v,it.tot.v)}" title="${esc(it.nome)} · ${fmtDataL(d)}: ${f(a.v)} ${un} · ${fmtN(a.q,dec)} ${G==='prep'?'kg':'un'} em ${a.m} min · ${a.n} registro(s)">${f(a.v)}${a.n>1?`<small>${a.n} reg.</small>`:''}</td>`:'<td class="c vz">·</td>';}).join('')}
+      <td class="n"><b>${f(it.tot.v)}</b></td><td class="n">${it.var==null?'<span class="muted small">só 1 dia</span>':sgn(it.var,0)}</td><td>${sparkline(dias,it.dia,it.tot.v)}</td></tr>`;}
+  h+=`</tbody></table></div><p class="note">Valor = ${G==='prep'?'kg feitos':'unidades'} ÷ horas do início ao fim, sem considerar quantas pessoas trabalharam. "Último × antes" compara o último dia do item com a média dos dias anteriores no período. ${G==='montado'?'Nas duplas de poke (Philadelphia + Frango, Clássico + Salmão com Camarão), cada produto usa o tempo do bloco inteiro, então o un/h de cada um parece menor do que o da dupla somada.':'PREPs com nomes diferentes entre folhas para o mesmo preparo foram juntados (ex.: "Recheio onigiri frango teriyaki" = "Recheio frango teriyaki").'}</p></div>`;
+  // 3. detalhe do item
+  const it=itens[sel];
+  h+=`<div class="card" id="pn-det"><h2>${esc(it.nome)} · ${esc(it.praca)} · ${un} por dia</h2>`+
+    lineChart({dias:Object.keys(it.dia).sort(),series:[{nome:it.nome,cor:COR[it.praca]||'#141414',vals:it.dia}],fmt:v=>f(v)+' '+un,ref:it.tot.v,refLabel:`média ${f(it.tot.v)} ${un}`,titulo:`${it.nome} por dia`})+
+    `<h3>Registros</h3><div class="tw"><table><thead><tr><th>Dia</th><th>Horário</th><th class="n">${G==='prep'?'Kg':'Qtd'}</th><th class="n">Min</th><th class="n">${un}</th><th>Observação</th></tr></thead><tbody>`+
+    [...it.xs].sort((a,b)=>a.data.localeCompare(b.data)||(toMin(a.r.inicio)-toMin(b.r.inicio))).map(x=>`<tr><td>${DOW[dow(x.data)]} ${fmtData(x.data)}</td><td>${esc(x.r.inicio)}–${esc(x.r.fim)}${x.r.remessa?` <span class="tag-small">${x.r.remessa}º lote</span>`:''}${x.dupla?' <span class="tag-small">dupla</span>':''}</td><td class="n">${fmtN(x.qtd,G==='prep'?3:0)}</td><td class="n">${x.dur}</td><td class="n"><b>${f(x.v)}</b></td><td class="small muted">${esc(x.r.obs||'')}</td></tr>`).join('')+
+    '</tbody></table></div></div>';
+  $('#pn-out').innerHTML=h;ligarCharts($('#pn-out'));
+}
+function initPainel(){
+  $('#pn-grupo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.ui.pnGrupo=b.dataset.v;S.ui.pnPraca='';S.ui.pnItem='';salvar();renderPainel();});
+  $('#pn-praca').addEventListener('change',e=>{S.ui.pnPraca=e.target.value;S.ui.pnItem='';salvar();renderPainel();});
+  ['#pn-de','#pn-ate'].forEach(s=>$(s).addEventListener('change',renderPainel));
+  $('#pn-out').addEventListener('click',e=>{const tr=e.target.closest('tr[data-item]');if(!tr)return;S.ui.pnItem=tr.dataset.item;salvar();renderPainel();$('#pn-det').scrollIntoView({behavior:'smooth',block:'start'});});
+}
 
 /* ================= 4. DIAS ================= */
 function seriesDias(obs){ // {serie:{data:{v,n}}}
@@ -1247,6 +1392,7 @@ function csvPlano(){return'﻿'+['DATA;PRATO;CURVA;QTD. BLOCO 1;QTD. DIA;PESSOAS
 function csvPlanoPrep(){return'﻿'+['DATA;POSTO;PREP;QUANTIDADE;LOTES',...S.planoPrep.map(p=>[fmtDataL(p.data),p.posto,p.prep,p.qtd,p.lotes].map(csvCel).join(';'))].join('\n');}
 
 function renderDados(){
+  $('#cf-pessoas').checked=porPessoa();
   ['#ip-data','#ipp-data','#ir-data'].forEach(s=>{if(!$(s).value)$(s).value=hoje();});
   const c=S.config;$('#cf-faixa').value=c.faixa;$('#cf-n').value=c.nDias;$('#cf-min').value=c.minAmostra;$('#cf-r1').value=c.prazoR1;$('#cf-envios').value=c.envios;$('#cf-mm').value=c.metaMontH;$('#cf-mp').value=c.metaPrepH;
   $('#cf-lim').innerHTML=PRACAS.map(p=>`<label>${p}<input data-lim="${p}" value="${esc(c.limites[p])}" style="width:80px"></label>`).join('');
@@ -1296,6 +1442,7 @@ function initDados(){
     if(t.dataset.psr){const p=S.pessoas.find(x=>x.id===t.dataset.psr);const novo=prompt('Novo nome (os registros antigos também serão atualizados):',p.nome);if(!novo||!novo.trim())return;const old=p.nome;p.nome=novo.trim();
       S.registros.forEach(r=>(r.pessoas||[]).forEach(x=>{if(x.nome===old)x.nome=p.nome;}));S.plano.forEach(pl=>pl.pessoas=(pl.pessoas||[]).map(x=>x===old?p.nome:x));salvar();renderDados();}
     if(t.dataset.psd){const p=S.pessoas.find(x=>x.id===t.dataset.psd);if(confirm(`Remover ${p.nome} da lista? Os registros já lançados continuam com o nome.`)){S.pessoas=S.pessoas.filter(x=>x.id!==p.id);salvar();renderDados();}}});
+  $('#cf-pessoas').addEventListener('change',e=>{S.config.porPessoa=e.target.checked;salvar();aplicarModo();previewForm();});
   // config
   $('#cf-salvar').addEventListener('click',()=>{const c=S.config;c.faixa=num($('#cf-faixa').value)||10;c.nDias=Math.max(1,Math.round(num($('#cf-n').value)||30));c.minAmostra=Math.max(1,Math.round(num($('#cf-min').value)||5));
     c.prazoR1=normTime($('#cf-r1').value)||'09:00';c.envios=$('#cf-envios').value.trim()||'09:00, 11:00, 13:00';c.metaMontH=num($('#cf-mm').value)||6;c.metaPrepH=num($('#cf-mp').value)||12;
@@ -1903,7 +2050,8 @@ function carregarHistorico(){
 
 /* ================= INICIALIZAÇÃO ================= */
 if(!S.historicoCarregado||(S.historicoVersao||1)<HIST_VER)carregarHistorico();
-initLancar();initPlan();initPessoas();initEvolucao();initDias();initPadrao();initDados();
+aplicarModo();
+initPainel();initLancar();initPlan();initPessoas();initEvolucao();initDias();initPadrao();initDados();
 $('#f-data').value=hoje();
 render();
 </script>
