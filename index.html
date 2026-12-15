@@ -5,107 +5,139 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2V · Produtividade da Cozinha Central</title>
 <style>
+/* Identidade: a mesma das folhas impressas da cozinha (Mapa de Produção / Folha de PREPs):
+   papel branco, tinta preta, título com serifa, faixas pretas com texto em caixa alta, cinza nas linhas alteradas. */
 :root{
-  --bg:#f5f6f8; --card:#fff; --tx:#1d2330; --mut:#6b7385; --ln:#e1e4ea; --pri:#1f5fbf; --pri2:#e8f0fc;
-  --ok:#1f8a4c; --okbg:#e2f4ea; --warn:#9a6a00; --warnbg:#fff2cc; --late:#b3261e; --latebg:#fbe1de;
-  --none:#8a90a0; --nonebg:#eef0f3; --up:#2f6fd0; --dn:#d08a2f;
+  --paper:#ffffff; --bg:#efeeea; --ink:#141414; --ink2:#3a3a3a; --mut:#6a6a6a; --ln:#d6d4ce; --ln2:#141414;
+  --band:#141414; --bandtx:#ffffff; --shade:#e4e3df;
+  --ok:#17663a; --okbg:#dcefe2; --warn:#7a5300; --warnbg:#fbeec9; --late:#9c1f17; --latebg:#f7dcd8;
+  --none:#7a7a7a; --nonebg:#efeeea; --up:#257de0; --dn:#f47230;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17;
+  --serif:Georgia,"Noto Serif","DejaVu Serif","Times New Roman",serif;
+  --sans:"Helvetica Neue",Arial,"Liberation Sans",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--ln)}
-.top{display:flex;align-items:center;gap:8px;padding:8px 12px}
-.top h1{font-size:16px;margin:0;flex:1}
-.top h1 small{color:var(--mut);font-weight:400}
-nav{display:flex;gap:2px;overflow-x:auto;padding:0 8px;scrollbar-width:none}
-nav button{border:0;background:none;padding:10px 12px;font:inherit;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
-nav button.on{color:var(--pri);border-bottom-color:var(--pri)}
-main{max-width:1200px;margin:0 auto;padding:12px}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 var(--sans)}
+header{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:2px solid var(--ink)}
+.top{display:flex;align-items:flex-end;gap:10px;padding:10px 14px 6px}
+.top h1{font:400 26px/1.05 var(--serif);letter-spacing:.02em;margin:0;flex:1;text-transform:uppercase}
+.top h1 small{display:block;font:700 11px/1.3 var(--sans);letter-spacing:.04em;color:var(--ink2);margin-top:4px}
+nav{display:flex;gap:0;overflow-x:auto;background:var(--band);scrollbar-width:none}
+nav button{border:0;background:none;padding:10px 14px;font:700 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:#bdbdbd;border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer;border-radius:0;min-height:40px}
+nav button:hover{background:#2a2a2a;color:#fff}
+nav button.on{color:#fff;border-bottom-color:#fff}
+main{max-width:1200px;margin:0 auto;padding:14px}
 section.tab{display:none}
 section.tab.on{display:block}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:14px;margin-bottom:12px}
-.card h2{font-size:16px;margin:0 0 10px}
-.card h3{font-size:14px;margin:14px 0 6px}
+.card{background:var(--paper);border:1.5px solid var(--ln2);border-radius:0;padding:14px;margin-bottom:14px}
+.card h2{font:700 13px/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;margin:-14px -14px 12px;padding:9px 14px;background:var(--band);color:var(--bandtx)}
+.card h2 .muted,.card h2 span{color:#c9c9c9;text-transform:none;letter-spacing:0;font-weight:400}
+.card h3{font:700 12px/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;margin:16px 0 6px}
+.card.plain h2{background:none;color:var(--ink);margin:0 0 8px;padding:0;font:400 22px/1.1 var(--serif);text-transform:uppercase;letter-spacing:.02em}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
-label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut);font-weight:600}
-label.chk{flex-direction:row;align-items:center;gap:6px;font-weight:500;color:var(--tx)}
+label{display:flex;flex-direction:column;gap:3px;font:700 11px/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+label.chk{flex-direction:row;align-items:center;gap:6px;font:500 14px/1.3 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink)}
 .grow{flex:1;min-width:180px}
 input,select,textarea,button{font:inherit}
-input,select,textarea{border:1px solid #c9ced8;border-radius:8px;padding:8px 9px;background:#fff;color:var(--tx);min-height:40px}
+input,select,textarea{border:1.5px solid var(--ink);border-radius:0;padding:8px 9px;background:#fff;color:var(--ink);min-height:40px;font-size:15px;font-weight:400;letter-spacing:0;text-transform:none}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #9bbcf0;outline-offset:0}
 textarea{width:100%;min-height:140px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
 input[type=number]{width:110px}
-input[type=checkbox]{min-height:auto;width:18px;height:18px}
-button{border:1px solid #c9ced8;background:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;min-height:40px}
-button:hover{background:#f0f2f6}
-button.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
-button.pri:hover{background:#184f9f}
-button.sm{min-height:30px;padding:4px 8px;font-size:13px}
-button.lnk{border:0;background:none;color:var(--pri);padding:2px 4px;min-height:auto}
-button.dng{color:var(--late)}
-.seg{display:inline-flex;border:1px solid #c9ced8;border-radius:8px;overflow:hidden;flex-wrap:wrap}
-.seg button{border:0;border-radius:0;border-right:1px solid #c9ced8}
+input[type=checkbox]{min-height:auto;width:18px;height:18px;accent-color:var(--ink)}
+button{border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:0;padding:8px 12px;cursor:pointer;min-height:40px;font-weight:700;font-size:13px;letter-spacing:.03em}
+button:hover{background:var(--shade)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--ink);color:#fff}
+button.pri:hover{background:#333}
+button.sm{min-height:30px;padding:4px 8px;font-size:12px}
+button.lnk{border:0;background:none;color:var(--ink);text-decoration:underline;padding:2px 4px;min-height:auto;font-weight:600}
+button.dng{color:var(--late);border-color:var(--late)}
+button.lnk.dng{border:0}
+.seg{display:inline-flex;border:1.5px solid var(--ink);overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;border-right:1.5px solid var(--ink)}
 .seg button:last-child{border-right:0}
-.seg button.on{background:var(--pri);color:#fff}
+.seg button.on{background:var(--ink);color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
-.chip{border:1px solid #c9ced8;border-radius:20px;padding:6px 12px;background:#fff;min-height:36px;cursor:pointer}
-.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
-.chip small{opacity:.7}
+.chip{border:1.5px solid var(--ink);border-radius:0;padding:6px 12px;background:#fff;min-height:36px;cursor:pointer;font-weight:600}
+.chip.on{background:var(--ink);color:#fff}
+.chip small{opacity:.7;font-weight:400}
 .tin{display:flex;gap:4px}
-.lbl{font-size:13px;color:var(--mut);font-weight:600}
-.calc{background:var(--pri2);border-radius:8px;padding:8px 10px;margin:10px 0;font-size:14px}
+.lbl{font:700 11px/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.calc{border-left:4px solid var(--ink);background:var(--shade);padding:8px 10px;margin:10px 0;font-size:14px}
 .calc:empty{display:none}
-.warnbox{background:var(--warnbg);color:#5c4300;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px}
+.warnbox{background:var(--warnbg);border-left:4px solid var(--warn);color:#4d3500;padding:8px 10px;margin:6px 0 12px;font-size:13px}
 .warnbox:empty{display:none}
 .muted{color:var(--mut)}
 .small{font-size:12px}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{border-bottom:1px solid var(--ln);padding:6px 7px;text-align:left;vertical-align:top}
-th{background:#f7f8fa;font-weight:600;color:#3c4456;white-space:nowrap;position:sticky;top:0}
-td.n,th.n{text-align:right;white-space:nowrap}
-tr.grp td{background:#eef2f8;font-weight:700}
+th{background:var(--band);color:var(--bandtx);font:700 11px/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;position:sticky;top:0}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.grp td{background:#fff;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font:700 12px/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase}
 .st-ok{background:var(--okbg)} .st-warn{background:var(--warnbg)} .st-late{background:var(--latebg)} .st-none{background:var(--nonebg);color:var(--none)}
-.pill{display:inline-block;border-radius:12px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
-.p-ok{background:var(--okbg);color:var(--ok)} .p-warn{background:var(--warnbg);color:var(--warn)} .p-late{background:var(--latebg);color:var(--late)} .p-none{background:var(--nonebg);color:var(--none)}
-.tag-small{display:inline-block;font-size:11px;background:#eceef3;color:#5a6274;border-radius:10px;padding:0 6px;margin-left:4px;white-space:nowrap}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px}
-.kpi{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
-.kpi .k{font-size:12px;color:var(--mut);font-weight:600}
-.kpi .v{font-size:22px;font-weight:700;margin-top:2px}
-.kpi .d{font-size:12px;color:var(--mut)}
-.heat td.h{text-align:center;min-width:70px;font-weight:600}
+.pill{display:inline-block;border-radius:0;padding:1px 6px;font-size:11px;font-weight:700;white-space:nowrap;border:1px solid currentColor}
+.p-ok{background:var(--okbg);color:var(--ok)} .p-warn{background:var(--warnbg);color:var(--warn)} .p-late{background:var(--latebg);color:var(--late)} .p-none{background:#fff;color:var(--none)}
+.tag-small{display:inline-block;font:700 10px/1.5 var(--sans);letter-spacing:.04em;text-transform:uppercase;background:#fff;color:var(--ink2);border:1px solid var(--ln);padding:0 5px;margin-left:4px;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;margin-bottom:14px;border:1.5px solid var(--ink);background:var(--paper)}
+.kpi{padding:10px 12px;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.kpi .k{font:700 10px/1.25 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.kpi .v{font:400 28px/1.1 var(--serif);margin-top:4px}
+.kpi .d{font-size:12px;color:var(--mut);margin-top:2px}
+.heat td.h{text-align:center;min-width:70px;font-weight:700}
 .heat td.h small{display:block;font-weight:400;font-size:11px;opacity:.8}
-.heat td.sm{opacity:.55;background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(0,0,0,.05) 5px 10px)}
+.heat td.sm{opacity:.55;background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(0,0,0,.06) 5px 10px)}
 .bars{display:flex;flex-direction:column;gap:3px}
-.bar{display:grid;grid-template-columns:92px 1fr 72px 56px;gap:8px;align-items:center;font-size:13px;padding:2px 4px;border-radius:6px}
-.bar.out{background:#f3f5fa;font-weight:700}
-.bt{position:relative;height:18px;background:#f7f8fa;border-radius:4px}
-.bt .band{position:absolute;top:0;bottom:0;background:#e6e9f0}
-.bt .zero{position:absolute;top:-2px;bottom:-2px;left:50%;width:1px;background:#8a90a0}
-.bt .bf{position:absolute;top:3px;bottom:3px;border-radius:3px}
-.bf.up{background:var(--up)} .bf.dn{background:var(--dn)} .bf.in{opacity:.45}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:6px 0}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.bar{display:grid;grid-template-columns:92px 1fr 72px 56px;gap:8px;align-items:center;font-size:13px;padding:2px 4px}
+.bar.out{background:var(--shade);font-weight:700}
+.bt{position:relative;height:18px;background:#f6f5f2}
+.bt .band{position:absolute;top:0;bottom:0;background:#e2e0da}
+.bt .zero{position:absolute;top:-2px;bottom:-2px;left:50%;width:1.5px;background:var(--ink)}
+.bt .bf{position:absolute;top:3px;bottom:3px;border-radius:0 4px 4px 0}
+.bf.up{background:var(--up)} .bf.dn{background:var(--dn);border-radius:4px 0 0 4px} .bf.in{opacity:.45}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:6px 0}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.15)}
+.legend i.ln{height:3px;width:16px;border:0;vertical-align:3px}
 .note{font-size:12px;color:var(--mut);margin-top:8px}
-.ok-msg{color:var(--ok);font-weight:600}
-.err{color:var(--late);font-weight:600}
-hr{border:0;border-top:1px solid var(--ln);margin:14px 0}
+.ok-msg{color:var(--ok);font-weight:700}
+.err{color:var(--late);font-weight:700}
+hr{border:0;border-top:1.5px solid var(--ink);margin:16px 0}
+/* gráficos */
+.chart{position:relative;margin-top:6px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .grid line{stroke:#e3e1db;stroke-width:1}
+.chart .axis text{fill:var(--mut);font:11px var(--sans)}
+.chart .dl text{font:600 11px var(--sans);fill:var(--ink)}
+.chart .tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:7px 9px;min-width:150px;display:none;z-index:5;line-height:1.45}
+.chart .tip b{font-weight:700}
+.chart .tip i{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:0}
+.hbar{display:grid;grid-template-columns:150px 1fr 120px;gap:8px;align-items:center;font-size:13px;padding:3px 0;border-bottom:1px solid #efeeea}
+.hbar .tr{position:relative;height:16px;background:#f6f5f2}
+.hbar .tr .f{position:absolute;left:0;top:2px;bottom:2px;border-radius:0 4px 4px 0;background:var(--ink)}
+.hbar .tr .f.sm{background:repeating-linear-gradient(45deg,#8a8a8a 0 4px,#c9c9c9 4px 8px)}
+.hbar .tr .ref{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:var(--late)}
+details.tab-view summary{cursor:pointer;font-size:12px;font-weight:700;margin-top:8px}
+.foot{font:11px var(--sans);color:var(--mut);text-align:center;padding:10px 0 24px}
 @media (max-width:640px){
   main{padding:8px}
   .card{padding:11px}
+  .card h2{margin:-11px -11px 10px;padding:8px 11px}
+  .top h1{font-size:20px}
   .bar{grid-template-columns:70px 1fr 60px 44px;font-size:12px}
-  .top h1 small{display:none}
+  .hbar{grid-template-columns:96px 1fr 92px;font-size:12px}
 }
 @media print{
   @page{size:A4;margin:12mm}
   html,body{background:#fff;font-size:11px}
   header nav,.no-print,button,form,.top button{display:none!important}
-  header{position:static;border:0}
+  header{position:static}
   main{max-width:none;padding:0}
-  .card{border:0;padding:0;margin-bottom:10px;break-inside:avoid-page}
+  .card{padding:0;margin-bottom:10px;break-inside:avoid-page;border:0}
+  .card h2{margin:0 0 6px}
   th{position:static}
   table{font-size:10px}
   .tw{overflow:visible}
-  .kpi{border:1px solid #ccc}
+  .chart .tip{display:none!important}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
@@ -113,13 +145,14 @@ hr{border:0;border-top:1px solid var(--ln);margin:14px 0}
 <body>
 <header>
   <div class="top">
-    <h1>2V Cozinha Central · Produtividade <small>— dados salvos neste navegador</small></h1>
+    <h1>Produtividade da Cozinha<small>2V CONVENIÊNCIA · COZINHA CENTRAL · DADOS SALVOS NESTE NAVEGADOR</small></h1>
     <button class="sm" onclick="window.print()">Imprimir</button>
   </div>
   <nav id="nav">
     <button data-tab="lancar" class="on">Lançar</button>
     <button data-tab="plan">Planejado × realizado</button>
     <button data-tab="pessoas">Pessoas × praças</button>
+    <button data-tab="evolucao">Evolução</button>
     <button data-tab="dias">Dias</button>
     <button data-tab="padrao">Tempos-padrão</button>
     <button data-tab="dados">Dados e importação</button>
@@ -177,7 +210,7 @@ hr{border:0;border-top:1px solid var(--ln);margin:14px 0}
         <button type="button" id="f-cancel" hidden>Cancelar edição</button>
         <span id="f-msg" class="small"></span>
       </div>
-      <p class="note">Sem o horário de fim, o registro fica "em andamento" e entra nos cálculos só depois de finalizado.</p>
+      <p class="note">Sem o horário de fim, o registro fica "sem fim" (em andamento) e entra nos cálculos só depois de finalizado.</p>
     </form>
   </div>
   <div class="card">
@@ -210,6 +243,19 @@ hr{border:0;border-top:1px solid var(--ln);margin:14px 0}
     </div>
   </div>
   <div id="pe-out"></div>
+</section>
+
+<!-- ============ EVOLUÇÃO ============ -->
+<section class="tab" id="t-evolucao">
+  <div class="card no-print">
+    <div class="row">
+      <label>De<input type="date" id="ev-de"></label>
+      <label>Até<input type="date" id="ev-ate"></label>
+      <label>Produto (tempo médio)<select id="ev-prod"></select></label>
+      <label>Pessoa em destaque<select id="ev-pessoa"></select></label>
+    </div>
+  </div>
+  <div id="ev-out"></div>
 </section>
 
 <!-- ============ 4. DIAS ============ -->
@@ -253,6 +299,10 @@ hr{border:0;border-top:1px solid var(--ln);margin:14px 0}
       <button type="button" id="bk-csvpp">Exportar planejado PREPs (CSV)</button>
     </div>
     <p class="note">O CSV do realizado sai no mesmo formato que o importador lê, então dá para reimportar em outro aparelho.</p>
+    <hr>
+    <h3>Histórico das folhas (08 a 12/12/2026)</h3>
+    <p class="small muted">Os mapas e as folhas de PREPs dessas datas foram transcritos das fotos e entram sozinhos na primeira abertura. As leituras duvidosas estão na observação de cada registro. Se você apagar algum por engano, este botão devolve só o que estiver faltando, sem duplicar nem desfazer suas correções.</p>
+    <div class="row"><button type="button" id="bk-hist">Recarregar o que faltar do histórico</button><span id="bk-hist-msg" class="small"></span></div>
   </div>
 
   <div class="card">
@@ -402,7 +452,7 @@ function migrar(s){const d=defaults();s.config={...d.config,...(s.config||{})};s
   s.prepCatalogo=s.prepCatalogo||{};s.ui=s.ui||{};return s;}
 function carregar(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.versao)return migrar(s);}catch(e){}return defaults();}
 let S=carregar();
-function salvar(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert('Não foi possível salvar no navegador ('+e.message+'). Exporte um backup agora.');}}
+function salvar(){invalidar();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert('Não foi possível salvar no navegador ('+e.message+'). Exporte um backup agora.');}}
 
 /* ================= PESSOAS ================= */
 function pessoaCanon(nome){const n=norm(nome);if(!n)return'';const p=S.pessoas.find(x=>norm(x.nome)===n);return p?p.nome:nome.trim().replace(/\s+/g,' ');}
@@ -418,20 +468,39 @@ function parsePessoas(str){
 const pessoasTxt=ps=>(ps||[]).map(p=>p.nome+((p.ent||p.sai)?' ('+(p.ent||'')+'-'+(p.sai||'')+')':'')).join(', ');
 
 /* ================= CÁLCULO ================= */
-function calcReg(r){
+const ANON='Anônimo';
+const ehAnon=n=>norm(n)===norm(ANON);
+// intervalos brutos de cada pessoa no registro (minutos desde 0h do dia; até 48h)
+function intervalos(r){
   const a=toMin(r.inicio),b0=toMin(r.fim);
-  if(a==null)return{ok:false,motivo:'sem início'};
-  if(b0==null)return{ok:false,motivo:'em andamento',a};
+  if(a==null)return{ok:false,motivo:r.tipo==='prep'&&!r.inicio?'sem horário':'sem início'};
+  if(b0==null)return{ok:false,motivo:'sem fim',a};
   let b=b0; if(b<a)b+=1440;
   if(b===a)return{ok:false,motivo:'início = fim',a,b};
-  const dur=b-a;
   const adj=t=>{if(t==null)return null;let x=t;if(b>1440&&x<a)x+=1440;return x;};
-  const pp=(r.pessoas||[]).map(p=>{let s=adj(toMin(p.ent)),e=adj(toMin(p.sai));s=s==null?a:Math.max(a,Math.min(b,s));e=e==null?b:Math.max(a,Math.min(b,e));return{nome:p.nome,min:Math.max(0,e-s)};}).filter(p=>p.min>0);
-  if(!pp.length)return{ok:false,motivo:'sem pessoas',a,b,dur};
-  return{ok:true,a,b,dur,pp,pm:pp.reduce((s,p)=>s+p.min,0)};
+  const pp=(r.pessoas||[]).map(p=>{let s=adj(toMin(p.ent)),e=adj(toMin(p.sai));s=s==null?a:Math.max(a,Math.min(b,s));e=e==null?b:Math.max(a,Math.min(b,e));return{nome:p.nome,s,e};}).filter(p=>p.e>p.s);
+  return{ok:true,a,b,dur:b-a,pp};
+}
+// ocupação de cada pessoa por minuto do dia: quem está em 2 pratos ao mesmo tempo divide o tempo entre eles
+let _ovl=null;
+function ocupacao(){
+  if(_ovl)return _ovl;const m=new Map(),ids=new Set();
+  if(S.config.dividirSimult!==false)for(const r of S.registros){const iv=intervalos(r);if(!iv.ok)continue;ids.add(r.id);
+    for(const p of iv.pp){if(ehAnon(p.nome))continue;const k=r.data+'|'+norm(p.nome);let arr=m.get(k);if(!arr){arr=new Uint8Array(2880);m.set(k,arr);}for(let t=p.s;t<p.e&&t<2880;t++)arr[t]++;}}
+  return _ovl={m,ids};
+}
+function calcReg(r){
+  const iv=intervalos(r);if(!iv.ok)return iv;
+  const O=ocupacao(),dividir=S.config.dividirSimult!==false,extra=O.ids.has(r.id)?0:1;
+  let compart=false;
+  const pp=iv.pp.map(p=>{const bruto=p.e-p.s;if(!dividir||ehAnon(p.nome))return{nome:p.nome,min:bruto,bruto};
+    const arr=O.m.get(r.data+'|'+norm(p.nome));let m=0;for(let t=p.s;t<p.e;t++){const k=(arr&&t<2880?arr[t]:0)+extra;m+=1/Math.max(1,k);}
+    if(m<bruto-0.01)compart=true;return{nome:p.nome,min:m,bruto};}).filter(p=>p.min>0);
+  if(!pp.length)return{ok:false,motivo:'sem pessoas',a:iv.a,b:iv.b,dur:iv.dur};
+  return{ok:true,a:iv.a,b:iv.b,dur:iv.dur,pp,pm:pp.reduce((s,p)=>s+p.min,0),pmBruto:pp.reduce((s,p)=>s+p.bruto,0),compart};
 }
 let _obs=null;
-function invalidar(){_obs=null;}
+function invalidar(){_obs=null;_ovl=null;}
 function observacoes(){
   if(_obs)return _obs; const out=[];
   for(const r of S.registros){const c=calcReg(r);if(!c.ok)continue;
@@ -510,7 +579,7 @@ function matchItens(prato,qtdTxt,hint){ // retorna {itens:[{produtoId,qtd,txt}],
 let aba='lancar';
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;aba=b.dataset.tab;
   $$('#nav button').forEach(x=>x.classList.toggle('on',x===b));$$('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+aba));render();window.scrollTo(0,0);});
-function render(){invalidar();({lancar:renderLancar,plan:renderPlan,pessoas:renderPessoas,dias:renderDias,padrao:renderPadrao,dados:renderDados})[aba]();}
+function render(){invalidar();({lancar:renderLancar,plan:renderPlan,pessoas:renderPessoas,evolucao:renderEvolucao,dias:renderDias,padrao:renderPadrao,dados:renderDados})[aba]();}
 
 /* ================= 1. LANÇAR ================= */
 const F={editId:null,tipo:'montado',praca:S.ui.praca||'Poke',pess:new Map()};
@@ -551,9 +620,9 @@ function lerForm(){
 }
 function previewForm(){
   const r=lerForm();const s=resumoReg(r);const w=[];
-  if(!s.c.ok)$('#f-calc').innerHTML=s.c.motivo==='em andamento'?'<b>Em andamento</b> — informe o fim para calcular.':'';
+  if(!s.c.ok)$('#f-calc').innerHTML=s.c.motivo==='sem fim'?'<b>Em andamento</b> — informe o fim para calcular.':'';
   else if(r.tipo==='montado'){
-    $('#f-calc').innerHTML=`Duração <b>${s.c.dur} min</b> · ${s.c.pp.length} pessoa(s) · ${s.c.pm} min-pessoa<br>`+
+    $('#f-calc').innerHTML=`Duração <b>${s.c.dur} min</b> · ${s.c.pp.length} pessoa(s) · ${fmtN(s.c.pm,0)} min-pessoa${s.c.compart?` (de ${fmtN(s.c.pmBruto,0)}: parte do tempo dividida com outro prato simultâneo)`:''}<br>`+
      (s.parts.length?s.parts.map(p=>`${esc(PROD[p.id].nome)}: <b>${fmtN(p.sec,0)} s/un</b> · ${fmtN(p.unh,1)} un/h por pessoa · eficiência ${fmtN(p.eff,0)}% (padrão ${S.padrao[p.id]} s)`).join('<br>'):'Informe a quantidade.');
   }else $('#f-calc').innerHTML=`Duração <b>${s.c.dur} min</b> · ${s.c.pp.length} pessoa(s) · `+(s.kgh!=null?`<b>${fmtN(s.kgh,2)} kg/h por pessoa</b>`:'informe os kg feitos');
   if(r.tipo==='montado'){const mx=limiteMax(r.praca);if(mx&&F.pess.size>mx)w.push(`Linha de ${r.praca}: limite configurado de ${S.config.limites[r.praca]} pessoas; este prato tem ${F.pess.size}.`);
@@ -634,6 +703,8 @@ function initLancar(){
 /* ================= 2. PLANEJADO x REALIZADO ================= */
 function statusDesvio(d){if(d==null)return'none';if(d<=0)return'ok';if(d<=15)return'warn';return'late';}
 function pillDesvio(d){if(d==null)return'<span class="pill p-none">—</span>';const s=statusDesvio(d);return`<span class="pill p-${s}">${d>0?'+':d<0?'−':''}${Math.abs(d)} min</span>`;}
+// prato da remessa 1: tem QTD. BLOCO 1, não é 2º lote e o envio previsto é até o prazo da remessa 1
+function ehR1(pl){if(!pl||!(pl.qtdB1>0)||String(pl.lote||'')==='2')return false;const e=toMin(pl.envioPrev),pz=toMin(S.config.prazoR1);return e==null||pz==null||e<=pz;}
 function analisaDia(d){
   const plano=S.plano.filter(p=>p.data===d);
   const regs=S.registros.filter(r=>r.data===d);
@@ -641,10 +712,19 @@ function analisaDia(d){
   const porProd={};
   for(const r of mont){const a=toMin(r.inicio);let b=toMin(r.fim);if(b!=null&&a!=null&&b<a)b+=1440;
     for(const it of r.itens||[]){(porProd[it.produtoId]=porProd[it.produtoId]||[]).push({r,a,b,qtd:+it.qtd||0});}}
+  // liga cada registro à linha do planejado: mesmo prato e mesmo lote (1º/2º); sem lote marcado, o lote de início previsto mais próximo
+  const planoPorProd={};plano.forEach(pl=>(planoPorProd[pl.produtoId]=planoPorProd[pl.produtoId]||[]).push(pl));
+  const grupos=new Map();
+  for(const pid in porProd)for(const e of porProd[pid]){const pls=planoPorProd[pid];let key='np|'+pid;
+    if(pls&&pls.length){let pl=e.r.remessa?pls.find(x=>String(x.lote||'')===String(e.r.remessa)):null;
+      if(!pl&&pls.length===1)pl=pls[0];
+      if(!pl){const a=e.a??0;pl=pls.reduce((m,x)=>Math.abs((toMin(x.iniPrev)??0)-a)<Math.abs((toMin(m.iniPrev)??0)-a)?x:m);}
+      key=pl.id;}
+    if(!grupos.has(key))grupos.set(key,[]);grupos.get(key).push(e);}
   const prazo=toMin(S.config.prazoR1);
-  const linhas=[];const ids=new Set();
-  const montaLinha=(pl,pid)=>{
-    const ent=porProd[pid]||[];const L={pl,pid,ent,temReal:ent.length>0};
+  const linhas=[];
+  const montaLinha=(pl,pid,ent)=>{
+    const L={pl,pid,ent,temReal:ent.length>0};
     if(ent.length){
       const as=ent.map(e=>e.a).filter(x=>x!=null),bs=ent.map(e=>e.b).filter(x=>x!=null);
       L.iniR=as.length?Math.min(...as):null; L.emAndamento=ent.some(e=>e.b==null);
@@ -653,7 +733,7 @@ function analisaDia(d){
       L.pessR=[...new Set(ent.flatMap(e=>(e.r.pessoas||[]).map(p=>p.nome)))];
       const ev=ent.map(e=>toMin(e.r.envio)).filter(x=>x!=null);
       L.envioR=ev.length?Math.max(...ev):(L.fimR!=null?proximoEnvio(L.fimR):null);L.envioCalc=!ev.length;
-      if(pl&&pl.qtdB1>0){let cum=0;L.r1Hora=null;for(const e of [...ent].filter(e=>e.b!=null).sort((x,y)=>x.b-y.b)){cum+=e.qtd;if(cum>=pl.qtdB1){L.r1Hora=e.b;break;}}
+      if(ehR1(pl)){let cum=0;L.r1Hora=null;for(const e of [...ent].filter(e=>e.b!=null).sort((x,y)=>x.b-y.b)){cum+=e.qtd;if(cum>=pl.qtdB1){L.r1Hora=e.b;break;}}
         L.r1Ok=L.r1Hora!=null&&prazo!=null&&L.r1Hora<=prazo;}
     }
     if(pl){L.iniP=toMin(pl.iniPrev);L.fimP=toMin(pl.fimPrev);L.envioP=toMin(pl.envioPrev);
@@ -662,10 +742,10 @@ function analisaDia(d){
       if(L.envioP!=null&&L.envioR!=null)L.dEnvio=L.envioR-L.envioP;}
     return L;
   };
-  for(const pl of plano){ids.add(pl.produtoId);linhas.push(montaLinha(pl,pl.produtoId));}
-  for(const pid of Object.keys(porProd))if(!ids.has(pid))linhas.push(montaLinha(null,pid));
+  for(const pl of plano)linhas.push(montaLinha(pl,pl.produtoId,grupos.get(pl.id)||[]));
+  for(const [k,ent] of grupos)if(k.startsWith('np|'))linhas.push(montaLinha(null,k.slice(3),ent));
   // resumo
-  const r1=linhas.filter(l=>l.pl&&l.pl.qtdB1>0);const r1c=r1.filter(l=>l.temReal&&!l.emAndamento);
+  const r1=linhas.filter(l=>ehR1(l.pl));const r1c=r1.filter(l=>l.temReal&&!l.emAndamento);
   const fimsR=mont.map(r=>{const c=calcReg(r);return c.b??null;}).filter(x=>x!=null);
   const inisR=mont.map(r=>toMin(r.inicio)).filter(x=>x!=null);
   const fimsP=plano.map(p=>toMin(p.fimPrev)).filter(x=>x!=null);
@@ -705,13 +785,13 @@ function renderPlan(){
       const pp=l.pl?l.pl.pessoas||[]:[];const pr2=l.pessR||[];
       const nP=new Set(pp.map(norm)),nR=new Set(pr2.map(norm));
       const fmtPess=(arr,other)=>arr.length?arr.map(n=>other.has(norm(n))?esc(n):`<u title="não está na outra lista">${esc(n)}</u>`).join(', '):'—';
-      h+=`<tr class="st-${st}"><td><b>${esc(PROD[l.pid]?.nome||l.pid)}</b>${!l.pl?' <span class="tag-small">não planejado</span>':''}${l.emAndamento?' <span class="tag-small">em andamento</span>':''}</td>
-      <td>${esc(l.pl?.curva||'')}</td><td class="n">${l.pl?fmtN(l.pl.qtdB1)+' / '+fmtN(l.pl.qtdDia):'—'}</td>
+      h+=`<tr class="st-${st}"><td><b>${esc(PROD[l.pid]?.nome||l.pid)}</b>${l.pl&&l.pl.lote?` <span class="tag-small">${l.pl.lote}º lote</span>`:''}${!l.pl?' <span class="tag-small">não planejado</span>':''}${l.emAndamento?' <span class="tag-small">sem fim</span>':''}</td>
+      <td>${esc(l.pl?.curva||'')}</td><td class="n">${!l.pl?'—':String(l.pl.lote||'')==='2'?fmtN(l.pl.qtdDia)+' <span class="small muted">(R2)</span>':fmtN(l.pl.qtdB1)+' / '+fmtN(l.pl.qtdDia)}</td>
       <td class="n">${l.temReal?fmtN(l.qtdR):'sem registro'}</td>
       <td>${fmtMin(l.iniP)} → ${l.temReal?fmtMin(l.iniR):'sem registro'} ${l.dIni!=null?pillDesvio(l.dIni):''}</td>
       <td>${fmtMin(l.fimP)} → ${l.temReal?(l.fimR!=null?fmtMin(l.fimR):'…'):'sem registro'} ${l.dFim!=null?pillDesvio(l.dFim):''}</td>
       <td>${fmtMin(l.envioP)} → ${l.temReal?(l.envioR!=null?fmtMin(l.envioR)+(l.envioCalc?' <span class="tag-small" title="próximo envio após o fim">calc.</span>':''):(l.fimR!=null?'após o último envio':'…')):'sem registro'} ${l.dEnvio!=null?pillDesvio(l.dEnvio):''}</td>
-      <td>${l.pl&&l.pl.qtdB1>0?(!l.temReal?'sem registro':l.r1Hora!=null?`${fmtMin(l.r1Hora)} <span class="pill p-${l.r1Ok?'ok':'late'}">${l.r1Ok?'no prazo':'após '+esc(S.config.prazoR1)}</span>`:'<span class="pill p-none">qtd. B1 não atingida</span>'):'—'}</td>
+      <td>${ehR1(l.pl)?(!l.temReal?'sem registro':l.r1Hora!=null?`${fmtMin(l.r1Hora)} <span class="pill p-${l.r1Ok?'ok':'late'}">${l.r1Ok?'no prazo':'após '+esc(S.config.prazoR1)}</span>`:'<span class="pill p-none">qtd. B1 não atingida</span>'):'—'}</td>
       <td>${fmtPess(pp,nR)} <span class="muted small">(${pp.length})</span></td><td>${l.temReal?fmtPess(pr2,nP)+` <span class="muted small">(${pr2.length})</span>`:'sem registro'}</td></tr>`;}
   }
   h+='</tbody></table></div><p class="note">Início real = primeiro início do prato no dia; fim real = último fim. Envio "calc." = próximo envio depois do fim (horários de envio configurados), usado quando o envio real não foi informado. A remessa 1 conta como pronta quando a soma das quantidades finalizadas atinge a QTD. BLOCO 1. Nomes sublinhados aparecem só em uma das listas.</p></div>';
@@ -780,7 +860,7 @@ function renderPessoas(){
     const ord=modo==='prod'?(a,b)=>a.st.media-b.st.media:(a,b)=>b.st.media-a.st.media;
     const ok=R.linhas.filter(l=>l.nReg>=MIN).sort(ord),pequenas=R.linhas.filter(l=>l.nReg<MIN).sort(ord);
     const melhor=modo==='prod'?'min':'max',pior=modo==='prod'?'max':'min';
-    const tr=(l,i)=>`<tr><td class="n">${i==null?'':i+1+'º'}</td><td><b>${esc(l.nome)}</b>${i==null?'<span class="tag-small">amostra pequena</span>':''}${(S.pessoas.find(p=>p.nome===l.nome)?.praca===praca)?' <span class="tag-small" title="praça de treinamento">treino</span>':''}</td>
+    const tr=(l,i)=>`<tr><td class="n">${i==null?'':i+1+'º'}</td><td><b>${esc(l.nome)}</b>${ehAnon(l.nome)?'<span class="tag-small">não identificado</span>':''}${i==null?'<span class="tag-small">amostra pequena</span>':''}${(S.pessoas.find(p=>p.nome===l.nome)?.praca===praca)?' <span class="tag-small" title="praça de treinamento">treino</span>':''}</td>
       <td class="n">${l.nReg}</td><td class="n">${fmtN(l.min)}</td><td class="n"><b>${fv(l.st.media)}</b></td><td class="n">${fv(l.st.mediana)}</td><td class="n">${fv(l.st[melhor])}</td><td class="n">${fv(l.st[pior])}</td>
       <td class="n">${fmtN(l.unh,modo==='prep'?2:1)}</td>${modo!=='prep'?`<td class="n">${modo==='prod'?fmtN(3600/l.unh,0):fmtN(3600/l.unh,0)}</td>`:''}<td class="n">${sgn(l.vsEq)}</td><td class="n">${modo==='prep'?'—':sgn(l.vsPad)}</td></tr>`;
     h+=`<div class="tw"><table><thead><tr><th class="n">#</th><th>Pessoa</th><th class="n">Registros</th><th class="n">Minutos</th><th class="n">Média</th><th class="n">Mediana</th><th class="n">Melhor</th><th class="n">Pior</th><th class="n">${unidade} por pessoa</th>${modo!=='prep'?'<th class="n">s/un</th>':''}<th class="n">vs média da equipe</th><th class="n">vs tempo-padrão</th></tr></thead><tbody>`+
@@ -813,6 +893,127 @@ function renderPessoas(){
 function initPessoas(){['#pe-de','#pe-ate','#pe-prod'].forEach(s=>$(s).addEventListener('change',renderPessoas));
   $('#pe-praca').addEventListener('change',()=>{$('#pe-prod').value='';renderPessoas();});
   $('#pe-out').addEventListener('click',e=>{const b=e.target.closest('#heat-modo button');if(b){S.ui.heatModo=b.dataset.v;salvar();renderPessoas();}});}
+
+/* ================= EVOLUÇÃO (gráficos) ================= */
+const COR={'Total montados':'#141414','PREPs (total)':'#141414',Maki:'#257de0',Onigiri:'#f47230',Poke:'#00b894',Salada:'#f2a600',
+  'Cozinha quente':'#257de0',Arroz:'#f47230','Proteínas':'#00b894',Hortifruti:'#f2a600',Molhos:'#ee7fac',Recheios:'#008a17'};
+function niceTicks(lo,hi,n=5){const span=(hi-lo)||Math.abs(hi)||1;const st0=span/n;const mag=10**Math.floor(Math.log10(st0));
+  const st=[1,2,2.5,5,10].map(k=>k*mag).find(k=>span/k<=n)||10*mag;const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st;const out=[];for(let v=a;v<=b+st/2;v+=st)out.push(+v.toFixed(6));return out;}
+let _chartId=0;
+// dias: datas no eixo x; series: [{nome,cor,vals:{data:{v,n}}}]
+function lineChart({dias,series,fmt,unidade,ref,refLabel,titulo}){
+  const id='ch'+(++_chartId);
+  const vals=series.flatMap(s=>dias.map(d=>s.vals[d]?.v).filter(v=>v!=null&&isFinite(v)));
+  if(!vals.length)return'<p class="muted">Sem registro neste período.</p>';
+  if(ref!=null)vals.push(ref);
+  const tk=niceTicks(Math.min(0,...vals),Math.max(...vals)*1.05);const lo=tk[0],hi=tk[tk.length-1];
+  const W=780,H=290,m={l:54,r:128,t:16,b:36},pw=W-m.l-m.r,ph=H-m.t-m.b;
+  const x=i=>dias.length===1?m.l+pw/2:m.l+i*pw/(dias.length-1);
+  const y=v=>m.t+ph-(v-lo)/((hi-lo)||1)*ph;
+  let g=`<g class="grid">${tk.map(t=>`<line x1="${m.l}" x2="${m.l+pw}" y1="${y(t)}" y2="${y(t)}"/>`).join('')}</g>`;
+  g+=`<g class="axis">${tk.map(t=>`<text x="${m.l-8}" y="${y(t)+4}" text-anchor="end">${fmt(t)}</text>`).join('')}`;
+  const passo=Math.ceil(dias.length/9);
+  g+=dias.map((d,i)=>i%passo===0||i===dias.length-1?`<text x="${x(i)}" y="${H-12}" text-anchor="middle">${DOW[dow(d)]} ${fmtData(d)}</text>`:'').join('')+`</g>`;
+  g+=`<line x1="${m.l}" x2="${m.l+pw}" y1="${y(lo)}" y2="${y(lo)}" stroke="#141414" stroke-width="1.5"/>`;
+  if(ref!=null)g+=`<line x1="${m.l}" x2="${m.l+pw}" y1="${y(ref)}" y2="${y(ref)}" stroke="#9c1f17" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${m.l+4}" y="${y(ref)-5}" fill="#9c1f17" style="font:600 11px var(--sans)">${esc(refLabel||'referência')}</text>`;
+  const fins=[];
+  for(const s of series){
+    let seg=[],paths=[];dias.forEach((d,i)=>{const v=s.vals[d]?.v;if(v!=null&&isFinite(v))seg.push([x(i),y(v)]);else{if(seg.length)paths.push(seg);seg=[];}});if(seg.length)paths.push(seg);
+    g+=paths.map(p=>p.length>1?`<polyline fill="none" stroke="${s.cor}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${p.map(q=>q.join(',')).join(' ')}"/>`:'').join('');
+    g+=dias.map((d,i)=>{const v=s.vals[d]?.v;return v!=null&&isFinite(v)?`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${s.cor}" stroke="#fff" stroke-width="2"/>`:'';}).join('');
+    for(let i=dias.length-1;i>=0;i--){const v=s.vals[dias[i]]?.v;if(v!=null&&isFinite(v)){fins.push({nome:s.nome,cor:s.cor,y:y(v),xi:x(i)});break;}}
+  }
+  // rótulos diretos no fim de cada linha (até 6), afastados para não colidir
+  if(series.length<=6){fins.sort((a,b)=>a.y-b.y);for(let i=1;i<fins.length;i++)if(fins[i].y-fins[i-1].y<14)fins[i].y=fins[i-1].y+14;
+    g+=`<g class="dl">${fins.map(f=>`<line x1="${m.l+pw+6}" x2="${m.l+pw+16}" y1="${f.y}" y2="${f.y}" stroke="${f.cor}" stroke-width="3"/><text x="${m.l+pw+20}" y="${f.y+4}">${esc(f.nome)}</text>`).join('')}</g>`;}
+  g+=`<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t+ph}" stroke="#141414" stroke-width="1" style="display:none"/>`;
+  g+=`<rect class="hit" x="${m.l-10}" y="${m.t}" width="${pw+20}" height="${ph}" fill="transparent"/>`;
+  const legenda=series.length>1?`<div class="legend">${series.map(s=>`<span><i class="ln" style="background:${s.cor}"></i>${esc(s.nome)}</span>`).join('')}</div>`:'';
+  const tabela=`<details class="tab-view no-print"><summary>Ver dados em tabela</summary><div class="tw"><table><thead><tr><th>Dia</th>${series.map(s=>`<th class="n">${esc(s.nome)}</th>`).join('')}</tr></thead><tbody>${dias.map(d=>`<tr><td>${DOW[dow(d)]} ${fmtData(d)}</td>${series.map(s=>{const p=s.vals[d];return`<td class="n">${p&&p.v!=null?fmt(p.v)+` <span class="small muted">n=${p.n}</span>`:'<span class="muted small">sem registro</span>'}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+  _charts[id]={dias,series,fmt,unidade,x,W,m,pw};
+  return`${legenda}<div class="chart" id="${id}" role="img" aria-label="${esc(titulo||'gráfico')}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg><div class="tip"></div></div>${tabela}`;
+}
+let _charts={};
+function ligarCharts(root){
+  root.querySelectorAll('.chart').forEach(el=>{const C=_charts[el.id];if(!C)return;const svg=el.querySelector('svg'),tip=el.querySelector('.tip'),xh=svg.querySelector('.xh');
+    const mover=ev=>{const pt=ev.touches?ev.touches[0]:ev;const r=svg.getBoundingClientRect();const sx=(pt.clientX-r.left)*C.W/r.width;
+      let best=0,bd=1e9;C.dias.forEach((d,i)=>{const dd=Math.abs(C.x(i)-sx);if(dd<bd){bd=dd;best=i;}});
+      const d=C.dias[best];const linhas=C.series.map(s=>{const p=s.vals[d];return`<div><i style="background:${s.cor}"></i>${esc(s.nome)}: <b>${p&&p.v!=null?C.fmt(p.v):'sem registro'}</b>${p&&p.v!=null?` <span style="opacity:.75">n=${p.n}</span>`:''}</div>`;}).join('');
+      tip.innerHTML=`<div style="margin-bottom:3px"><b>${DOW[dow(d)]} ${fmtDataL(d)}</b></div>${linhas}`;tip.style.display='block';
+      xh.style.display='';xh.setAttribute('x1',C.x(best));xh.setAttribute('x2',C.x(best));
+      const px=C.x(best)/C.W*r.width;const tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(r.width-tw,px+12>r.width-tw?px-tw-12:px+12))+'px';tip.style.top='8px';};
+    const sair=()=>{tip.style.display='none';xh.style.display='none';};
+    svg.addEventListener('mousemove',mover);svg.addEventListener('touchstart',mover,{passive:true});svg.addEventListener('touchmove',mover,{passive:true});
+    svg.addEventListener('mouseleave',sair);svg.addEventListener('touchend',()=>setTimeout(sair,1800));});
+}
+function hbars(linhas,{fmt,ref,refLabel,max}){
+  if(!linhas.length)return'<p class="muted">Sem registro neste período.</p>';
+  const MIN=S.config.minAmostra;const mx=Math.max(max||0,ref||0,...linhas.map(l=>l.v))*1.08||1;
+  return`<div>${linhas.map(l=>`<div class="hbar" title="${l.n} registro(s)${l.n<MIN?' · amostra pequena':''}"><span><b>${esc(l.nome)}</b>${ehAnon(l.nome)?'<span class="tag-small">não identificado</span>':''}${l.n<MIN?'<span class="tag-small">amostra pequena</span>':''}</span>
+    <div class="tr"><div class="f ${l.n<MIN?'sm':''}" style="width:${Math.max(0,l.v/mx*100)}%"></div>${ref!=null?`<div class="ref" style="left:${ref/mx*100}%"></div>`:''}</div>
+    <span class="n" style="text-align:right">${fmt(l.v)} <span class="small muted">n=${l.n}</span></span></div>`).join('')}</div>
+    <div class="legend"><span><i style="background:#141414"></i>${MIN} registros ou mais</span><span><i style="background:repeating-linear-gradient(45deg,#8a8a8a 0 4px,#c9c9c9 4px 8px)"></i>amostra pequena (menos de ${MIN})</span>${ref!=null?`<span><i class="ln" style="background:#9c1f17"></i>${esc(refLabel)}</span>`:''}</div>`;
+}
+function renderEvolucao(){
+  periodoPadrao('#ev-de','#ev-ate');_charts={};
+  const de=$('#ev-de').value,ate=$('#ev-ate').value;
+  const obs=observacoes().filter(o=>noPeriodo(o,de,ate));
+  const SD=seriesDias(obs);
+  const diasDe=nomes=>[...new Set(nomes.filter(n=>SD[n]).flatMap(n=>Object.keys(SD[n])))].sort();
+  const serie=n=>({nome:n,cor:COR[n]||'#141414',vals:SD[n]||{}});
+  // seletores
+  const selP=$('#ev-prod');const prevP=selP.value||S.ui.evProd||'';
+  const prodsComDados=PRODUTOS.filter(p=>obs.some(o=>o.prod===p.id));
+  selP.innerHTML=PRACAS.map(pc=>`<optgroup label="${pc}">`+PRODUTOS.filter(p=>p.praca===pc).map(p=>`<option value="${p.id}">${esc(p.nome)}${prodsComDados.includes(p)?'':' (sem registro)'}</option>`).join('')+'</optgroup>').join('');
+  selP.value=PROD[prevP]?prevP:(prodsComDados[0]?.id||PRODUTOS[0].id);S.ui.evProd=selP.value;
+  const pessoasAll=[...new Set(obs.flatMap(o=>o.c.pp.map(p=>p.nome)))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const selPe=$('#ev-pessoa');const prevPe=selPe.value||S.ui.evPessoa||'';
+  selPe.innerHTML=pessoasAll.length?pessoasAll.map(n=>`<option>${esc(n)}</option>`).join(''):'<option value="">—</option>';
+  if(pessoasAll.includes(prevPe))selPe.value=prevPe;S.ui.evPessoa=selPe.value;
+  let h='';
+  // 1. PREPs kg/h
+  const sPrep=['PREPs (total)',...POSTOS].filter(n=>SD[n]);
+  const diasPrep=diasDe(sPrep);
+  const kgSemHora=S.registros.filter(r=>r.tipo==='prep'&&noPeriodo(r,de,ate)&&+r.kg>0&&!calcReg(r).ok);
+  h+=`<div class="card"><h2>PREPs · produtividade em kg/h por pessoa, por dia</h2>`+
+    lineChart({dias:diasPrep,series:sPrep.map(serie),fmt:v=>fmtN(v,1),titulo:'PREPs: kg por hora-pessoa por dia'})+
+    `<p class="note">kg/h por pessoa = kg feitos ÷ horas-pessoa no dia (com quem fez vários PREPs ao mesmo tempo dividido entre eles). ${kgSemHora.length?`${kgSemHora.length} registro(s) de PREP têm kg feitos mas não têm início e fim (ou pessoa), por isso ficam fora do gráfico.`:''}</p></div>`;
+  // 2. Montados eficiência
+  const sMont=['Total montados',...PRACAS].filter(n=>SD[n]);
+  h+=`<div class="card"><h2>Montados · eficiência por dia contra o tempo-padrão</h2>`+
+    lineChart({dias:diasDe(sMont),series:sMont.map(serie),fmt:v=>fmtN(v,0)+'%',ref:100,refLabel:'100% = tempo-padrão',titulo:'Montados: eficiência por dia'})+
+    `<p class="note">Eficiência = tempo-padrão ÷ tempo real. Acima de 100% = mais rápido que o padrão. A eficiência neutraliza a mistura de produtos de cada dia.</p></div>`;
+  // 3. Tempo médio por produto
+  const pid=selP.value;const op=obs.filter(o=>o.prod===pid);const porDia={};
+  for(const o of op){const x=(porDia[o.data]=porDia[o.data]||{s:0,q:0,ids:new Set()});x.s+=o.c.pm*60;x.q+=o.qtd;x.ids.add(o.r.id);}
+  const vals={};for(const d in porDia)vals[d]={v:porDia[d].s/porDia[d].q,n:porDia[d].ids.size};
+  h+=`<div class="card"><h2>Tempo médio por unidade · ${esc(pnome(pid))}</h2>`+
+    lineChart({dias:Object.keys(vals).sort(),series:[{nome:pnome(pid),cor:COR[PROD[pid].praca],vals}],fmt:v=>fmtN(v,0)+' s',ref:+S.padrao[pid],refLabel:`padrão ${S.padrao[pid]} s/un`,titulo:'Tempo médio por unidade'})+
+    `<p class="note">s/un = segundos por unidade por pessoa (minutos-pessoa × 60 ÷ unidades do dia). Abaixo da linha do padrão = mais rápido.</p></div>`;
+  // 4. Individual
+  const pe=[];for(const o of obs.filter(o=>o.tipo==='montado'&&o.eff!=null))for(const p of o.c.pp)pe.push({nome:p.nome,w:p.min,v:o.eff,o});
+  const porPessoa={};pe.forEach(x=>(porPessoa[x.nome]=porPessoa[x.nome]||[]).push(x));
+  const linhasP=Object.entries(porPessoa).map(([nome,xs])=>({nome,v:wstats(xs.map(x=>({v:x.v,w:x.w}))).media,n:new Set(xs.map(x=>x.o.r.id)).size})).sort((a,b)=>b.v-a.v);
+  h+=`<div class="card"><h2>Desempenho individual · montados</h2><p class="muted small" style="margin-top:0">Eficiência média de cada pessoa contra o tempo-padrão, ponderada pelos minutos em cada prato. ${fmtDataL(de)} a ${fmtDataL(ate)}.</p>`+
+    hbars(linhasP,{fmt:v=>fmtN(v,0)+'%',ref:100,refLabel:'100% = tempo-padrão'})+
+    `<p class="note">Cada pessoa recebe a produtividade do bloco em que trabalhou. "Anônimo" junta pessoas que não foram identificadas na folha, então não representa uma pessoa só. Use para escalar cada pessoa onde rende mais e para planejar treinamentos, não para punir.</p></div>`;
+  const pk=[];for(const o of obs.filter(o=>o.tipo==='prep'))for(const p of o.c.pp)pk.push({nome:p.nome,w:p.min,v:o.kgh,o});
+  if(pk.length){const pp={};pk.forEach(x=>(pp[x.nome]=pp[x.nome]||[]).push(x));
+    const lk=Object.entries(pp).map(([nome,xs])=>({nome,v:wstats(xs.map(x=>({v:x.v,w:x.w}))).media,n:new Set(xs.map(x=>x.o.r.id)).size})).sort((a,b)=>b.v-a.v);
+    h+=`<div class="card"><h2>Desempenho individual · PREPs (kg/h por pessoa)</h2>`+hbars(lk,{fmt:v=>fmtN(v,1)+' kg/h'})+`</div>`;}
+  // 5. Pessoa em destaque × equipe
+  const nome=selPe.value;
+  if(nome){const vp={},ve={};
+    const acc=(m,d,v,w,id)=>{const x=(m[d]=m[d]||{s:0,w:0,ids:new Set()});x.s+=v*w;x.w+=w;x.ids.add(id);};
+    for(const x of pe){acc(ve,x.o.data,x.v,x.w,x.o.r.id);if(x.nome===nome)acc(vp,x.o.data,x.v,x.w,x.o.r.id);}
+    const fim=m=>Object.fromEntries(Object.entries(m).map(([d,x])=>[d,{v:x.s/x.w,n:x.ids.size}]));
+    const VP=fim(vp),VE=fim(ve);
+    h+=`<div class="card"><h2>${esc(nome)} × equipe · eficiência por dia (montados)</h2>`+
+      (Object.keys(VP).length?lineChart({dias:Object.keys(VE).sort(),series:[{nome,cor:'#257de0',vals:VP},{nome:'Equipe',cor:'#141414',vals:VE}],fmt:v=>fmtN(v,0)+'%',ref:100,refLabel:'100% = tempo-padrão',titulo:`${nome} e equipe por dia`}):'<p class="muted">Sem registro de montados para esta pessoa no período.</p>')+
+      `<p class="note">n = nº de registros do dia. Dias com poucos registros oscilam mais.</p></div>`;}
+  $('#ev-out').innerHTML=h;ligarCharts($('#ev-out'));
+}
+function initEvolucao(){['#ev-de','#ev-ate','#ev-prod','#ev-pessoa'].forEach(s=>$(s).addEventListener('change',()=>{if(s==='#ev-prod')S.ui.evProd=$(s).value;if(s==='#ev-pessoa')S.ui.evPessoa=$(s).value;renderEvolucao();}));}
 
 /* ================= 4. DIAS ================= */
 function seriesDias(obs){ // {serie:{data:{v,n}}}
@@ -965,6 +1166,7 @@ function prepararReal(txt,dataPad){
     const pc=o.praca?(pracaExata(o.praca)||postoExato(o.praca)||detectaPraca(o.praca,true)):null;
     const hint=pc||o.ctx;
     const kg=num(o.kg);
+    if(o.prato){const lm=String(o.prato).match(LOTE_RE);if(lm){o.remessa=o.remessa||lm[1];o.prato=String(o.prato).replace(lm[0],' ').trim();}}
     const ehPrep=kg!=null||POSTOS.includes(hint)||(!detectaPraca(o.prato||'',false)&&!PRACAS.includes(hint)&&S.prepCatalogo[o.prato]!=null);
     r.inicio=normTime(o.inicio);r.fim=normTime(o.fim);r.envio=normTime(o.envio);r.remessa=o.remessa&&/[12]/.test(o.remessa)?String(o.remessa).match(/[12]/)[0]:'';
     r.obs=o.obs||'';r.pessoas=parsePessoas(o.pessoas);
@@ -1000,15 +1202,19 @@ function renderIR(){
 }
 // ---------- importar planejado
 let IP=[],IPP=[];
+const LOTE_RE=/\b([12])\s*[ºo°]?\s*lote\b/i;
 function prepararPlano(txt,data){
   const ls=lerLinhas(txt,'plan',['prato','curva','qtdB1','qtdDia','pessoas','iniPrev','fimPrev','envioPrev']);const out=[];
   for(const o of ls){if(o.livre!=null){o.prato=o.livre;}
     if(!o.prato)continue;
-    const mi=matchItens(o.prato,[o.qtdDia,o.qtdB1].some(v=>String(v||'').includes('+'))?o.qtdDia:'',PRACAS.includes(o.ctx)?o.ctx:null);
-    const b1s=String(o.qtdB1||'').split(/[+\/]/),dias=String(o.qtdDia||'').split(/[+\/]/);
-    mi.itens.forEach((it,j)=>out.push({linha:o.linha,txt:it.txt,produtoId:it.produtoId,curva:(o.curva||'').toUpperCase().trim(),
-      qtdB1:num(b1s[mi.itens.length>1?j:0])||0,qtdDia:num(dias[mi.itens.length>1?j:0]),pessoas:parsePessoas(o.pessoas).map(p=>p.nome),
-      iniPrev:normTime(o.iniPrev),fimPrev:normTime(o.fimPrev),envioPrev:normTime(o.envioPrev),data}));}
+    let prato=o.prato,lote='';const lm=prato.match(LOTE_RE);if(lm){lote=lm[1];prato=prato.replace(lm[0],' ').trim();}
+    const mi=matchItens(prato,[o.qtdDia,o.qtdB1].some(v=>String(v||'').includes('+'))?o.qtdDia:'',PRACAS.includes(o.ctx)?o.ctx:null);
+    const b1s=String(o.qtdB1||'').split(/[+\/]/),dias=String(o.qtdDia||'').split(/[+\/]/),curvas=String(o.curva||'').split('/');
+    mi.itens.forEach((it,j)=>{const k=mi.itens.length>1?j:0;let b1=num(b1s[k])||0,dia=num(dias[k]);
+      if(lote==='2'){dia=dia||b1;b1=0;}
+      out.push({linha:o.linha,txt:it.txt+(lote?` (${lote}º lote)`:''),produtoId:it.produtoId,lote,curva:(curvas[k]||curvas[0]||'').toUpperCase().trim(),
+      qtdB1:b1,qtdDia:dia,pessoas:parsePessoas(o.pessoas).map(p=>p.nome),
+      iniPrev:normTime(o.iniPrev),fimPrev:normTime(o.fimPrev),envioPrev:normTime(o.envioPrev),data});});}
   return out;
 }
 function renderIP(){
@@ -1037,7 +1243,7 @@ function csvReal(){const h='DATA;PRAÇA;PRATO;QTD;KG;PESSOAS;INÍCIO;FIM;ENVIO;R
     const prato=r.tipo==='montado'?(PROD[r.itens[0]?.produtoId]?.praca||'')+' '+(r.itens||[]).map(i=>PROD[i.produtoId]?.nome||i.produtoId).join(' + '):r.prep;
     return[fmtDataL(r.data),r.praca,prato,r.tipo==='montado'?(r.itens||[]).map(i=>i.qtd).join('+'):'',r.tipo==='prep'?String(r.kg??'').replace('.',','):'',pessoasTxt(r.pessoas).replace(/, /g,' / '),r.inicio,r.fim,r.envio,r.remessa||'',r.obs].map(csvCel).join(';');});
   return'﻿'+[h,...ls].join('\n');}
-function csvPlano(){return'﻿'+['DATA;PRATO;CURVA;QTD. BLOCO 1;QTD. DIA;PESSOAS;INÍCIO PREVISTO;FIM PREVISTO;ENVIO',...S.plano.map(p=>[fmtDataL(p.data),pnome(p.produtoId),p.curva,p.qtdB1,p.qtdDia,(p.pessoas||[]).join(' / '),p.iniPrev,p.fimPrev,p.envioPrev].map(csvCel).join(';'))].join('\n');}
+function csvPlano(){return'﻿'+['DATA;PRATO;CURVA;QTD. BLOCO 1;QTD. DIA;PESSOAS;INÍCIO PREVISTO;FIM PREVISTO;ENVIO',...S.plano.map(p=>[fmtDataL(p.data),pnome(p.produtoId)+(p.lote?` ${p.lote}º LOTE`:''),p.curva,p.qtdB1,p.qtdDia,(p.pessoas||[]).join(' / '),p.iniPrev,p.fimPrev,p.envioPrev].map(csvCel).join(';'))].join('\n');}
 function csvPlanoPrep(){return'﻿'+['DATA;POSTO;PREP;QUANTIDADE;LOTES',...S.planoPrep.map(p=>[fmtDataL(p.data),p.posto,p.prep,p.qtd,p.lotes].map(csvCel).join(';'))].join('\n');}
 
 function renderDados(){
@@ -1053,6 +1259,7 @@ function initDados(){
   $('#bk-json').addEventListener('click',()=>{S.ultimoBackup=Date.now();salvar();baixar(`2v-produtividade-backup-${hoje()}.json`,JSON.stringify(S,null,1),'application/json');renderDados();});
   $('#bk-imp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const s=JSON.parse(rd.result);if(!s.versao||!Array.isArray(s.registros))throw new Error('arquivo não é um backup desta ferramenta');
     if(confirm(`Substituir os dados deste navegador pelo backup (${s.registros.length} registros, ${s.pessoas?.length||0} pessoas)?`)){S=migrar(s);salvar();invalidar();alert('Backup importado.');render();}}catch(err){alert('Não foi possível importar: '+err.message);}e.target.value='';};rd.readAsText(f);});
+  $('#bk-hist').addEventListener('click',()=>{const r=carregarHistorico();const m=$('#bk-hist-msg');m.textContent=r.nR||r.nP?`${r.nR} registro(s) e ${r.nP} linha(s) de planejado devolvidos ✓`:'Nada faltando ✓';m.className='small ok-msg';renderDados();});
   $('#bk-csvr').addEventListener('click',()=>baixar(`2v-realizado-${hoje()}.csv`,csvReal(),'text/csv'));
   $('#bk-csvp').addEventListener('click',()=>baixar(`2v-planejado-${hoje()}.csv`,csvPlano(),'text/csv'));
   $('#bk-csvpp').addEventListener('click',()=>baixar(`2v-planejado-preps-${hoje()}.csv`,csvPlanoPrep(),'text/csv'));
@@ -1073,7 +1280,7 @@ function initDados(){
   $('#ip-data').addEventListener('change',renderIP);
   $('#ip-prev').addEventListener('change',e=>{const s=e.target;if(s.dataset.ip!=null){IP[+s.dataset.ip].produtoId=s.value||null;renderIP();}});
   $('#ip-prev').addEventListener('click',e=>{if(e.target.id!=='ip-salvar')return;const d=$('#ip-data').value;
-    S.plano=S.plano.filter(p=>p.data!==d).concat(IP.filter(p=>p.produtoId).map(p=>({id:uid(),data:d,produtoId:p.produtoId,curva:p.curva,qtdB1:p.qtdB1,qtdDia:p.qtdDia,pessoas:p.pessoas,iniPrev:p.iniPrev,fimPrev:p.fimPrev,envioPrev:p.envioPrev})));
+    S.plano=S.plano.filter(p=>p.data!==d).concat(IP.filter(p=>p.produtoId).map(p=>({id:uid(),data:d,produtoId:p.produtoId,lote:p.lote||'',curva:p.curva,qtdB1:p.qtdB1,qtdDia:p.qtdDia,pessoas:p.pessoas,iniPrev:p.iniPrev,fimPrev:p.fimPrev,envioPrev:p.envioPrev})));
     salvar();const n=IP.filter(p=>p.produtoId).length;IP=[];$('#ip-txt').value='';$('#ip-prev').innerHTML=`<p class="ok-msg">${n} prato(s) salvos no planejado de ${fmtDataL(d)} ✓</p>`;});
   $('#ipp-ler').addEventListener('click',()=>{IPP=prepararPrep($('#ipp-txt').value,$('#ipp-data').value,$('#ipp-posto').value);renderIPP();if(!IPP.length)$('#ipp-prev').innerHTML='<p class="muted">Nada para ler.</p>';});
   $('#ipp-data').addEventListener('change',renderIPP);
@@ -1097,8 +1304,318 @@ function initDados(){
   $('#cf-zerar').addEventListener('click',()=>{if(!confirm('Apagar TODOS os dados deste navegador? Exporte um backup antes.'))return;if(prompt('Para confirmar, digite APAGAR')!=='APAGAR')return;S=defaults();salvar();invalidar();render();});
 }
 
+/* ================= HISTÓRICO TRANSCRITO DAS FOLHAS (08 a 12/12/2026) =================
+   Fonte: fotos dos Mapas de Produção e das Folhas de PREPs preenchidas à mão.
+   Regras da transcrição: só entra o que está legível; quantidade realizada = quantidade planejada do lote
+   (a folha não traz a quantidade real); pessoas = equipe impressa, com as correções feitas à mão;
+   pessoa não identificada = "Anônimo"; horário único (sem dizer se é início ou fim) não foi lançado;
+   leituras duvidosas estão na observação do registro.
+   T|apelido|pessoas   P|data|produto|lote|curva|qtdB1|qtdDia|pessoas|iniPrev|fimPrev|envio
+   M|data|produtos|qtds|remessa|pessoas|início|fim|obs   Q|data|posto|PREP|quantidade|lotes   R|data|posto|PREP|kg|pessoas|início|fim|obs */
+const HISTORICO=`
+T|RKC|Raquel;Kawane;Carla
+T|G4|Gisele;Roland;Diogo;José
+T|G6|Raquel;Kawane;Gisele;Roland;Diogo;José
+T|V4|Vênus;Priscila;Amanda;Tainar
+T|F4|Freitas;Gabi;José;Let
+T|VF6|Vênus;Priscila;Freitas;Gabi;José;Let
+T|AT|Amanda;Tainar
+T|D4|Diana;Carla;Roland;José
+T|D4R|Diana;Carla;Roland;Maynara
+T|R4|Raquel;Kawane;Diogo;Maynara
+T|R6|Diana;Carla;Raquel;Kawane;Diogo;Maynara
+T|RKA|Raquel;Kawane;Anônimo
+T|MK5|Roland;José;Raquel;Kawane;Diogo
+T|MK4|Roland;Raquel;Kawane;Diogo
+T|RJ|Roland;José
+T|A4|Amanda;Gisele;Vênus;Wagner
+T|P4|Priscila;Tainar;José;Freitas
+T|P6|Amanda;Gisele;Priscila;Tainar;José;Freitas
+T|VW4|Vênus;Wagner;Priscila;Tainar
+T|VW|Vênus;Wagner
+P|2026-12-08|poke-phila||A|86|86|RKC|06:30|07:20|09:00
+P|2026-12-08|poke-classico||B|57|57|RKC|07:20|08:02|09:00
+P|2026-12-08|poke-frango||A|76|76|RKC|08:02|08:50|09:00
+P|2026-12-08|poke-nikkei||B|33|33|RKC|08:50|09:11|11:00
+P|2026-12-08|poke-salmao-camarao||B|30|30|RKC|09:11|09:50|11:00
+P|2026-12-08|poke-berinjela||C|15|15|RKC|09:50|10:05|11:00
+P|2026-12-08|oni-phila|1|A|160|311|G4|06:30|07:20|09:00
+P|2026-12-08|oni-atum-spicy|1|A|63|118|G4|07:20|07:39|09:00
+P|2026-12-08|oni-frango|1|A|53|99|G4|07:39|07:55|09:00
+P|2026-12-08|oni-pasta-salmao|1|A|56|106|G4|07:55|08:11|09:00
+P|2026-12-08|oni-camarao|1|A|37|71|G4|08:11|08:24|09:00
+P|2026-12-08|oni-cogumelo||B|45|45|G4|08:24|08:41|09:00
+P|2026-12-08|oni-pasta-atum||B|54|54|G4|08:41|09:00|09:00
+P|2026-12-08|oni-phila|2|A|0|151|G4|09:00|09:48|11:00
+P|2026-12-08|oni-atum-spicy|2|A|0|55|G4|09:48|10:04|11:00
+P|2026-12-08|oni-frango|2|A|0|46|G6|10:04|10:14|11:00
+P|2026-12-08|oni-pasta-salmao|2|A|0|50|G6|10:14|10:24|11:00
+P|2026-12-08|oni-camarao|2|A|0|34|G6|10:24|10:31|11:00
+P|2026-12-08|maki-phila||A|90|90|Diana|06:30|08:48|09:00
+P|2026-12-08|maki-camarao||B|62|62|Diana;Gisele|08:48|10:34|11:00
+P|2026-12-08|maki-cogumelo||C|23|23|Diana;Gisele|10:34|10:54|11:00
+M|2026-12-08|poke-phila,poke-frango|86,76||RKC|06:25|08:00|Anotados separados na folha (Philadelphia 6:25–8:00, Frango 6:25–7:45), feitos juntos: lançados como dupla, que termina no mais demorado.
+M|2026-12-08|poke-classico|57||RKC|07:25|08:40|
+M|2026-12-08|poke-berinjela|15||RKC|07:24|08:20|
+M|2026-12-08|oni-atum-spicy|63|1|G4|07:16|08:15|
+M|2026-12-08|oni-frango|53|1|G4|06:36|07:16|
+M|2026-12-08|oni-pasta-salmao|56|1|G4|07:03||Fim cortado na foto.
+M|2026-12-08|oni-camarao|37|1|G4|06:26|06:54|
+M|2026-12-08|oni-cogumelo|45||G4|06:15|06:49|
+M|2026-12-08|oni-pasta-atum|54||G4|06:49|07:39|Fim na borda da foto (lido como 7:39).
+M|2026-12-08|maki-phila|90||Diana|06:30||Fim não anotado.
+P|2026-12-09|poke-phila||A|108|108|V4|06:30|07:56|09:00
+P|2026-12-09|poke-frango||A|84|84|V4|06:30|07:56|09:00
+P|2026-12-09|poke-classico||B|67|67|V4|07:56|09:03|11:00
+P|2026-12-09|poke-salmao-camarao||B|30|30|V4|07:56|09:03|11:00
+P|2026-12-09|poke-nikkei||B|36|36|V4|09:03|09:20|11:00
+P|2026-12-09|poke-berinjela||C|16|16|V4|09:20|09:33|11:00
+P|2026-12-09|oni-camarao|1|A|42|80|F4|06:30|06:44|09:00
+P|2026-12-09|oni-cogumelo||B|42|42|F4|06:44|07:00|09:00
+P|2026-12-09|oni-pasta-atum||B|57|57|F4|07:00|07:20|09:00
+P|2026-12-09|oni-pasta-salmao|1|A|60|115|F4|07:20|07:38|09:00
+P|2026-12-09|oni-frango|1|A|61|115|F4|07:38|07:56|09:00
+P|2026-12-09|oni-atum-spicy|1|A|67|128|F4|07:56|08:17|09:00
+P|2026-12-09|oni-phila|1|A|176|343|F4|08:17|09:12|11:00
+P|2026-12-09|oni-camarao|2|A|0|38|F4|09:12|09:24|11:00
+P|2026-12-09|oni-frango|2|A|0|54|VF6|09:24|09:38|11:00
+P|2026-12-09|oni-pasta-salmao|2|A|0|55|VF6|09:38|09:48|11:00
+P|2026-12-09|oni-atum-spicy|2|A|0|61|VF6|09:48|10:01|11:00
+P|2026-12-09|oni-phila|2|A|0|167|VF6|10:01|10:36|11:00
+P|2026-12-09|maki-phila||A|98|98|V4|10:24|11:08|13:00
+P|2026-12-09|maki-cogumelo||C|21|21|V4|11:08|11:17|13:00
+P|2026-12-09|maki-camarao||B|68|68|V4|11:17|11:47|13:00
+P|2026-12-09|sal-burrata||C|14|14|AT|09:33|09:42|11:00
+P|2026-12-09|sal-arabe||C|16|16|AT|09:42|09:55|11:00
+P|2026-12-09|sal-caesar||C|14|14|AT|09:55|10:09|11:00
+P|2026-12-09|sal-classica||C|14|14|AT|10:09|10:24|11:00
+M|2026-12-09|poke-phila,poke-frango|108,84||V4|06:22||Fim cortado na foto.
+M|2026-12-09|poke-classico,poke-salmao-camarao|67,30||V4|07:22||Fim cortado na foto.
+M|2026-12-09|poke-nikkei|36||V4|07:40||Fim cortado na foto.
+M|2026-12-09|poke-berinjela|16||V4|07:22||Fim cortado na foto.
+M|2026-12-09|oni-camarao|42|1|F4|06:41||Fim cortado na foto.
+M|2026-12-09|oni-cogumelo|42||F4|06:30||Fim cortado na foto.
+M|2026-12-09|oni-pasta-atum|57||F4|06:49||Fim cortado na foto.
+M|2026-12-09|oni-atum-spicy|67|1|F4|07:30|08:30|
+M|2026-12-09|oni-phila|176|1|F4|07:50|09:00|
+M|2026-12-09|oni-camarao|38|2|F4|09:36|11:37|Anotado com segundos (9:3?:59 – 11:37:48); minuto do início com leitura incerta.
+M|2026-12-09|oni-frango|54|2|VF6|09:36|11:30|Anotado com segundos (9:36:58 – 11:30:47).
+M|2026-12-09|oni-pasta-salmao|55|2|VF6|09:36|11:20|Anotado com segundos (9:36:54 – 11:20).
+M|2026-12-09|oni-phila|167|2|VF6|09:54|12:20|Anotado com segundos (9:54:51 – 12:20).
+M|2026-12-09|maki-phila|98||V4|08:20|10:08|Anotado com segundos (8:20 – 10:08:34).
+M|2026-12-09|maki-cogumelo|21||V4|09:41|10:33|Anotado com segundos (9:41:20 – 10:33:48).
+M|2026-12-09|maki-camarao|68||V4|10:31|11:05|Início com leitura incerta (10:3?:50); fim 11:05:38.
+M|2026-12-09|sal-burrata|14||AT|08:20|08:50|
+M|2026-12-09|sal-arabe|16||AT|08:25|08:55|
+M|2026-12-09|sal-caesar|14||AT|08:40|09:00|
+M|2026-12-09|sal-classica|14||AT|08:45|09:06|
+P|2026-12-10|poke-phila||A|112|112|D4|06:30|07:19|09:00
+P|2026-12-10|poke-frango||A|86|86|D4|06:30|07:19|09:00
+P|2026-12-10|poke-classico||B|61|61|D4|07:19|07:53|09:00
+P|2026-12-10|poke-salmao-camarao||B|32|32|D4|07:19|07:53|09:00
+P|2026-12-10|poke-nikkei||B|40|40|D4|07:53|08:12|09:00
+P|2026-12-10|poke-berinjela||C|17|17|D4|08:12|08:25|09:00
+P|2026-12-10|oni-cogumelo||B|39|39|R4|06:30|06:45|09:00
+P|2026-12-10|oni-camarao|1|A|42|78|R4|06:45|06:59|09:00
+P|2026-12-10|oni-pasta-salmao|1|A|53|102|R4|06:59|07:15|09:00
+P|2026-12-10|oni-frango|1|A|55|106|R4|07:15|07:31|09:00
+P|2026-12-10|oni-pasta-atum||B|60|60|R4|07:31|07:52|09:00
+P|2026-12-10|oni-atum-spicy|1|A|78|149|R4|07:52|08:16|09:00
+P|2026-12-10|oni-phila|1|A|174|340|R6|08:16|08:55|09:00
+P|2026-12-10|oni-camarao|2|A|0|36|R6|08:55|09:03|11:00
+P|2026-12-10|oni-pasta-salmao|2|A|0|49|R6|09:03|09:13|11:00
+P|2026-12-10|oni-frango|2|A|0|51|R6|09:13|09:23|11:00
+P|2026-12-10|oni-atum-spicy|2|A|0|71|R6|09:23|09:38|11:00
+P|2026-12-10|oni-phila|2|A|0|166|R6|09:38|10:12|11:00
+P|2026-12-10|maki-phila||A|103|103|MK5|09:17|10:24|11:00
+P|2026-12-10|maki-cogumelo||C|23|23|MK4|10:24|10:34|11:00
+P|2026-12-10|maki-camarao||B|74|74|MK4|10:34|11:07|13:00
+P|2026-12-10|sal-burrata||C|16|16|RJ|08:25|08:36|09:00
+P|2026-12-10|sal-arabe||C|15|15|RJ|08:36|08:48|09:00
+P|2026-12-10|sal-caesar||C|14|14|RJ|08:48|09:02|11:00
+P|2026-12-10|sal-classica||C|14|14|RJ|09:02|09:17|11:00
+M|2026-12-10|poke-phila|112||D4R|08:00|09:05|Plano previa dupla com Frango; a folha anota horários separados. José trocado por Maynara à mão.
+M|2026-12-10|poke-frango|86||D4R|07:30|08:30|Fim com leitura incerta (8:30). José trocado por Maynara à mão.
+M|2026-12-10|poke-classico,poke-salmao-camarao|61,32||D4R|06:20|07:40|José trocado por Maynara à mão.
+M|2026-12-10|poke-nikkei|40||D4R|06:40|07:30|
+M|2026-12-10|poke-berinjela|17||D4R|06:20|07:30|
+M|2026-12-10|oni-cogumelo|39||R4|07:00|07:20|
+M|2026-12-10|oni-camarao|42|1|R4|07:10|07:50|
+M|2026-12-10|oni-pasta-salmao|53|1|R4|07:30|08:00|
+M|2026-12-10|oni-frango|55|1|R4|08:03|08:35|
+M|2026-12-10|oni-pasta-atum|60||R4|08:19|08:40|Início com leitura incerta.
+M|2026-12-10|oni-atum-spicy|78|1|Raquel;Kawane;José|07:40|08:29|Equipe corrigida à mão para 3 pessoas (Diogo → José).
+M|2026-12-10|oni-phila|174|1|RKA|06:36|07:30|Folha marca 3 pessoas; outros nomes riscados, só Raquel e Kawane identificadas.
+M|2026-12-10|oni-camarao|36|2|RKA|09:10|10:20|Folha marca 3 pessoas; só Raquel e Kawane identificadas.
+M|2026-12-10|oni-atum-spicy|71|2|RKA|09:20|11:00|Folha marca 3 pessoas; só Raquel e Kawane identificadas.
+M|2026-12-10|oni-phila|166|2|RKA|09:45|12:00|Folha marca 3 pessoas; só Raquel e Kawane identificadas.
+M|2026-12-10|maki-phila|103||José;Raquel;Kawane;Diogo|07:30|09:30|Roland riscado na folha.
+M|2026-12-10|maki-cogumelo|23||Diogo;Anônimo|09:13|09:50|Folha marca 2 pessoas; anotação "Maki cogumelo Diogo – início 9:13".
+M|2026-12-10|maki-camarao|74||MK4|10:42|12:00|Início com leitura incerta (10:?2).
+M|2026-12-10|sal-arabe|15||RJ|08:22|08:45|Quantidade à mão ilegível; usada a impressa (15).
+M|2026-12-10|sal-caesar|20||Anônimo;José|12:01|12:30|"NOVA" escrito no lugar de Roland; quantidade 20 escrita à mão.
+M|2026-12-10|sal-classica|20||RJ|09:45|10:15|Quantidade 20 escrita à mão.
+P|2026-12-11|poke-phila||A|116|116|A4|06:30|07:20|09:00
+P|2026-12-11|poke-frango||A|82|82|A4|06:30|07:20|09:00
+P|2026-12-11|poke-classico||B|66|66|A4|07:20|07:57|09:00
+P|2026-12-11|poke-salmao-camarao||B|34|34|A4|07:20|07:57|09:00
+P|2026-12-11|poke-nikkei||B|41|41|A4|07:57|08:17|09:00
+P|2026-12-11|poke-berinjela||C|16|16|A4|08:17|08:29|09:00
+P|2026-12-11|oni-cogumelo||B|43|43|P4|06:30|06:47|09:00
+P|2026-12-11|oni-camarao|1|A|45|85|P4|06:47|07:02|09:00
+P|2026-12-11|oni-pasta-atum||B|53|53|P4|07:02|07:20|09:00
+P|2026-12-11|oni-frango|1|A|59|112|P4|07:20|07:38|09:00
+P|2026-12-11|oni-pasta-salmao|1|A|63|120|P4|07:38|07:56|09:00
+P|2026-12-11|oni-atum-spicy|1|A|93|180|P4|07:56|08:25|09:00
+P|2026-12-11|oni-phila|1|A|177|347|P6|08:25|09:03|09:00
+P|2026-12-11|oni-camarao|2|A|0|40|P6|09:03|09:12|11:00
+P|2026-12-11|oni-frango|2|A|0|53|P6|09:12|09:23|11:00
+P|2026-12-11|oni-pasta-salmao|2|A|0|57|P6|09:23|09:34|11:00
+P|2026-12-11|oni-atum-spicy|2|A|0|87|P6|09:34|09:52|11:00
+P|2026-12-11|oni-phila|2|A|0|170|P6|09:52|10:27|11:00
+P|2026-12-11|maki-phila||A|106|106|VW4|09:23|10:36|11:00
+P|2026-12-11|maki-cogumelo||C|23|23|VW4|10:36|10:46|11:00
+P|2026-12-11|maki-camarao||B|72|72|VW4|10:46|11:17|13:00
+P|2026-12-11|sal-burrata||C|14|14|VW|08:29|08:39|09:00
+P|2026-12-11|sal-arabe||C|17|17|VW|08:39|08:53|09:00
+P|2026-12-11|sal-caesar||C|15|15|VW|08:53|09:08|11:00
+P|2026-12-11|sal-classica||C|14|14|VW|09:08|09:23|11:00
+M|2026-12-11|poke-phila,poke-frango|116,82||A4|06:28|07:47|
+M|2026-12-11|poke-classico,poke-salmao-camarao|66,34||A4|07:26|08:55|
+M|2026-12-11|poke-nikkei|41||A4|08:00|08:48|
+M|2026-12-11|poke-berinjela|16||A4|07:26|08:48|
+M|2026-12-11|oni-cogumelo|43||P4|06:55|07:35|
+M|2026-12-11|oni-camarao|45|1|P4|07:06|07:47|
+M|2026-12-11|oni-pasta-atum|53||P4|07:36|08:30|
+M|2026-12-11|oni-frango|59|1|P4|07:16|08:01|
+M|2026-12-11|oni-pasta-salmao|63|1|P4|07:26|08:10|
+M|2026-12-11|oni-atum-spicy|93|1|P4|07:47|08:53|
+M|2026-12-11|oni-phila|177|1|P6|06:16|07:25|
+M|2026-12-11|oni-camarao|40|2|P6|10:23|11:07|Horários com leitura incerta.
+M|2026-12-11|oni-frango|53|2|P6|09:50|11:18|
+M|2026-12-11|oni-pasta-salmao|57|2|P6|09:25|11:58|
+M|2026-12-11|oni-atum-spicy|87|2|P6|10:00|11:36|
+M|2026-12-11|oni-phila|170|2|P6|08:00|10:57|Fim corrigido à mão (10:40 riscado → 10:57).
+M|2026-12-11|maki-phila|106||VW4|07:58||Fim cortado na foto.
+M|2026-12-11|maki-cogumelo|23||VW4|08:49|09:29|
+M|2026-12-11|maki-camarao|72||VW4|09:00|09:44|
+M|2026-12-11|sal-burrata|14||VW|10:30|11:00|
+M|2026-12-11|sal-arabe|17||VW|09:00|09:20|
+M|2026-12-11|sal-caesar|15||VW|09:00|09:20|
+M|2026-12-11|sal-classica|14||VW|09:00|09:20|Fim com leitura incerta.
+Q|2026-12-08|Recheios|Cebola roxa|0,830 kg|—
+Q|2026-12-08|Recheios|Pasta de salmão|4,662 kg|18 × 259 g
+Q|2026-12-08|Recheios|Pasta de edamame|1,253 kg|1 × 1,253 kg
+Q|2026-12-08|Recheios|Recheio Philadelphia maki|3,105 kg|3 × 1,035 kg
+Q|2026-12-08|Recheios|Recheio cogumelo assado|3,220 kg|7 × 460 g
+Q|2026-12-08|Recheios|Recheio camarão tartar spicy|4,320 kg|24 × 180 g
+Q|2026-12-08|Recheios|Recheio pasta de atum|3,645 kg|9 × 405 g
+Q|2026-12-08|Recheios|Recheio atum spicy|6,860 kg|28 × 245 g
+Q|2026-12-08|Recheios|Recheio frango teriyaki|6,495 kg|15 × 433 g
+Q|2026-12-08|Recheios|Recheio pasta de salmão|6,110 kg|13 × 470 g
+Q|2026-12-08|Recheios|Recheio Philadelphia onigiri|18,400 kg|40 × 460 g
+Q|2026-12-08|Molhos|Maionese base leite|8,940 kg|6 × 1,490 kg
+Q|2026-12-08|Molhos|Maionese katsuobushi|1,800 kg|15 × 120 g
+R|2026-12-08|Recheios|Recheio Philadelphia maki|1,160|Anônimo|||Sem início e fim na folha. Kg com leitura incerta.
+R|2026-12-08|Recheios|Recheio cogumelo assado|0,988|Anônimo|||Sem início e fim na folha.
+R|2026-12-08|Recheios|Recheio camarão tartar spicy|3,608|Anônimo|||Sem início e fim na folha.
+R|2026-12-08|Recheios|Recheio pasta de atum|4,110|Anônimo|||Sem início e fim na folha.
+R|2026-12-08|Recheios|Recheio atum spicy|3,942|Anônimo|||Sem início e fim na folha.
+R|2026-12-08|Recheios|Recheio frango teriyaki|3,300|Anônimo|||Sem início e fim na folha.
+R|2026-12-08|Recheios|Recheio pasta de salmão|7,510|Anônimo|||Sem início e fim na folha.
+R|2026-12-08|Recheios|Recheio Philadelphia onigiri|17,364|Anônimo|||Sem início e fim na folha.
+Q|2026-12-10|Recheios|Cebola roxa limpa|0,9 kg|—
+Q|2026-12-10|Recheios|Pasta de salmão|7,0 kg|27 × 259 g
+Q|2026-12-10|Recheios|Camarão tartar spicy|5,3 kg|29 × 183 g
+Q|2026-12-10|Recheios|Onigiri salmão toast|7,6 kg|200 × 38 g
+Q|2026-12-10|Recheios|Pasta de edamame|0,4 kg|1 × 400 g
+Q|2026-12-10|Recheios|Recheio atum spicy|9,3 kg|3 × 3,1 kg
+Q|2026-12-10|Recheios|Recheio hand roll camarão spicy|2,6 kg|3 × 867 g
+Q|2026-12-10|Recheios|Recheio maki Philadelphia|3,7 kg|4 × 925 g
+Q|2026-12-10|Recheios|Recheio onigiri cogumelo assado|3,7 kg|8 × 463 g
+Q|2026-12-10|Recheios|Recheio onigiri frango teriyaki|7,0 kg|16 × 438 g
+Q|2026-12-10|Recheios|Recheio onigiri salmão Philadelphia|22,7 kg|49 × 463 g
+Q|2026-12-10|Recheios|Recheio pasta de atum|3,8 kg|9 × 422 g
+Q|2026-12-10|Molhos|Maionese a base de leite|9,2 kg|6 × 1,53 kg
+Q|2026-12-10|Molhos|Maionese katsuobushi|2,2 kg|18 × 122 g
+Q|2026-12-10|Molhos|Maionese picante|5,7 kg|10 × 570 g
+R|2026-12-10|Recheios|Camarão tartar spicy|5,098|Anônimo|10:59|11:20|Horários anotados na margem da folha, ligados à linha pela posição.
+R|2026-12-10|Recheios|Recheio maki Philadelphia|3,688|Anônimo|11:57|12:07|Horários anotados na margem da folha, ligados à linha pela posição.
+R|2026-12-10|Recheios|Recheio onigiri cogumelo assado|3,530|Anônimo|12:23|12:39|Horários anotados na margem da folha, ligados à linha pela posição.
+R|2026-12-10|Recheios|Recheio onigiri frango teriyaki|6,690|Anônimo|09:50|10:05|Kg e fim com leitura incerta; horários na margem, ligados pela posição.
+R|2026-12-10|Recheios|Recheio onigiri salmão Philadelphia|21,564|Anônimo|13:38|13:50|Horários anotados na margem da folha, ligados à linha pela posição.
+R|2026-12-10|Recheios|Recheio pasta de atum|3,712|Anônimo|10:20|10:35|Horários anotados na margem da folha, ligados à linha pela posição.
+Q|2026-12-10|Proteínas|Salmão bits|20,9 kg|—
+Q|2026-12-10|Proteínas|Apara de atum|15,7 kg|—
+Q|2026-12-10|Proteínas|Atum em cubo|6,9 kg|—
+Q|2026-12-10|Proteínas|Salmão fresco limpo sashimi|4,7 kg|—
+Q|2026-12-10|Proteínas|Salmão fresco limpo cubos|23,2 kg|—
+Q|2026-12-10|Hortifruti|Cebolinha limpa|4,1 kg|—
+Q|2026-12-10|Hortifruti|Cogumelo paris limpo|1,0 kg|—
+Q|2026-12-10|Hortifruti|Cogumelo portobello limpo|1,0 kg|—
+Q|2026-12-10|Hortifruti|Pepino japonês limpo|9,2 kg|—
+Q|2026-12-10|Hortifruti|Suco de limão taiti|0,4 L|—
+Q|2026-12-10|Hortifruti|Abóbora limpa|4,1 kg|—
+Q|2026-12-10|Hortifruti|Alface crespa limpo|3,3 kg|—
+Q|2026-12-10|Hortifruti|Alface roxa limpo|2,5 kg|—
+Q|2026-12-10|Hortifruti|Alho poró limpo|0,4 kg|—
+Q|2026-12-10|Hortifruti|Berinjela limpa|1,4 kg|—
+Q|2026-12-10|Hortifruti|Coalhada|1,4 kg|—
+Q|2026-12-10|Hortifruti|Hortelã limpa|0,2 kg|—
+Q|2026-12-10|Hortifruti|Repolho roxo limpo|3,8 kg|—
+Q|2026-12-10|Hortifruti|Salmoura pepino|7,9 kg|1 × 7,9 kg
+Q|2026-12-10|Hortifruti|Avocado limpo|5,9 kg|—
+Q|2026-12-10|Hortifruti|Cenoura limpa|0,7 kg|—
+Q|2026-12-10|Hortifruti|Ovo de codorna ralado|1,4 kg|—
+Q|2026-12-10|Hortifruti|Pepino japonês limpo cubos|1,5 kg|—
+Q|2026-12-10|Hortifruti|Queijo parmesão ralado|0,3 kg|—
+Q|2026-12-10|Hortifruti|Alface americana porcionada|2,4 kg|24 × 100 g
+Q|2026-12-10|Hortifruti|Manga limpa|5,3 kg|—
+Q|2026-12-10|Hortifruti|Mix de folhas higienizada|5,8 kg|193 × 30 g
+Q|2026-12-10|Hortifruti|Picles repolho roxo|5,8 kg|13 × 446 g
+Q|2026-12-10|Hortifruti|Sunomono|10,2 kg|14 × 729 g
+R|2026-12-10|Hortifruti|Manga limpa|6,40|Anônimo|||Sem início e fim na folha ("1 pote maki, restante cubo").
+Q|2026-12-12|Cozinha quente|Salmão assado|4,559 kg|1 × 4,559 kg
+Q|2026-12-12|Cozinha quente|Cogumelo assado|4,962 kg|2 × 2,481 kg
+Q|2026-12-12|Cozinha quente|Atum confitado|2,282 kg|1 × 2,282 kg
+Q|2026-12-12|Cozinha quente|Camarão temperado|9,672 kg|6 × 1,612 kg
+Q|2026-12-12|Cozinha quente|Tomate grape assado|0,952 kg|1 × 952 g
+Q|2026-12-12|Cozinha quente|Pangratatto|1,070 kg|1 × 1,070 kg
+Q|2026-12-12|Cozinha quente|Abóbora assada|7,884 kg|3 × 2,628 kg
+Q|2026-12-12|Cozinha quente|Berinjela nasu|2,924 kg|1 × 2,924 kg
+R|2026-12-12|Cozinha quente|Salmão assado|4,192|Anônimo|13:23|13:32|1º lote.
+R|2026-12-12|Cozinha quente|Salmão assado|3,400|Anônimo|21:03|21:20|2º lote; kg com leitura incerta.
+R|2026-12-12|Cozinha quente|Cogumelo assado|4,730|Anônimo|14:32|14:56|
+R|2026-12-12|Cozinha quente|Atum confitado|7,360|Anônimo|19:50|20:22|Kg com leitura incerta (7,360 ou 2,360; planejado 2,282).
+R|2026-12-12|Cozinha quente|Camarão temperado|8,702|Anônimo|10:30|10:48|
+R|2026-12-12|Cozinha quente|Tomate grape assado|1,532|Anônimo|20:45|21:00|
+R|2026-12-12|Cozinha quente|Abóbora assada|9,900|Anônimo|19:13|19:32|
+R|2026-12-12|Cozinha quente|Berinjela nasu||Anônimo|19:43||Só o início anotado.
+R|2026-12-12|Cozinha quente|Gergilim|2,901|Anônimo|20:51|21:20|Item escrito à mão abaixo da folha.
+`;
+function hashTxt(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(36);}
+function carregarHistorico(){
+  const T={};let nR=0,nP=0;const idsR=new Set(S.registros.map(r=>r.id)),idsP=new Set(S.plano.map(p=>p.id)),idsQ=new Set(S.planoPrep.map(p=>p.id));
+  const pes=t=>(T[t]||t).split(';').map(x=>x.trim()).filter(Boolean);
+  for(const ln of HISTORICO.split('\n')){const l=ln.trim();if(!l)continue;const f=l.split('|');const id='h-'+hashTxt(l);
+    if(f[0]==='T'){T[f[1]]=f[2];continue;}
+    if(f[0]==='P'){if(idsP.has(id))continue;S.plano.push({id,data:f[1],produtoId:f[2],lote:f[3],curva:f[4],qtdB1:+f[5]||0,qtdDia:num(f[6]),pessoas:pes(f[7]),iniPrev:f[8],fimPrev:f[9],envioPrev:f[10],hist:true});nP++;continue;}
+    if(f[0]==='Q'){if(idsQ.has(id))continue;S.planoPrep.push({id,data:f[1],posto:f[2],prep:f[3],qtd:f[4],lotes:f[5]==='—'?'':f[5],hist:true});S.prepCatalogo[f[3]]=f[2];continue;}
+    if(idsR.has(id))continue;
+    const ps=pes(f[f[0]==='M'?5:5]).map(nome=>({nome,ent:'',sai:''}));
+    if(f[0]==='M'){const prods=f[2].split(','),qs=f[3].split(',');const itens=prods.map((p,i)=>({produtoId:p,qtd:+qs[i]}));
+      const reg={id,data:f[1],tipo:'montado',praca:PROD[prods[0]].praca,itens,remessa:f[4],pessoas:ps,inicio:f[6],fim:f[7],envio:'',obs:['Transcrito da foto do mapa.',f[8]].filter(Boolean).join(' '),hist:true};
+      const dk=Object.entries(DUPLAS).find(([k,v])=>itens.length===2&&v.every(x=>itens.some(i=>i.produtoId===x)));if(dk)reg.dupla=dk[0];
+      S.registros.push(reg);nR++;}
+    if(f[0]==='R'){S.registros.push({id,data:f[1],tipo:'prep',praca:f[2],prep:f[3],kg:num(f[4]),pessoas:ps,inicio:f[6],fim:f[7],envio:'',obs:['Transcrito da foto da folha de PREPs.',f[8]].filter(Boolean).join(' '),hist:true});nR++;}
+    ps.forEach(p=>garantirPessoa(p.nome,''));
+  }
+  S.historicoCarregado=true;salvar();return{nR,nP};
+}
+
 /* ================= INICIALIZAÇÃO ================= */
-initLancar();initPlan();initPessoas();initDias();initPadrao();initDados();
+if(!S.historicoCarregado)carregarHistorico();
+initLancar();initPlan();initPessoas();initEvolucao();initDias();initPadrao();initDados();
 $('#f-data').value=hoje();
 render();
 </script>
