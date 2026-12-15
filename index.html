@@ -1304,11 +1304,11 @@ function initDados(){
   $('#cf-zerar').addEventListener('click',()=>{if(!confirm('Apagar TODOS os dados deste navegador? Exporte um backup antes.'))return;if(prompt('Para confirmar, digite APAGAR')!=='APAGAR')return;S=defaults();salvar();invalidar();render();});
 }
 
-/* ================= HISTÓRICO TRANSCRITO DAS FOLHAS (08 a 12/12/2026) =================
+/* ================= HISTÓRICO TRANSCRITO DAS FOLHAS (08 a 15/12/2026) =================
    Fonte: fotos dos Mapas de Produção e das Folhas de PREPs preenchidas à mão.
    Regras da transcrição: só entra o que está legível; quantidade realizada = quantidade planejada do lote
    (a folha não traz a quantidade real); pessoas = equipe impressa, com as correções feitas à mão;
-   pessoa não identificada = "Anônimo"; horário único (sem dizer se é início ou fim) não foi lançado;
+   pessoa não identificada = "Anônimo"; PREP com início e fim mas sem kg anotado usa o kg planejado (dito na observação); horário único (sem dizer se é início ou fim) não foi lançado;
    leituras duvidosas estão na observação do registro.
    T|apelido|pessoas   P|data|produto|lote|curva|qtdB1|qtdDia|pessoas|iniPrev|fimPrev|envio
    M|data|produtos|qtds|remessa|pessoas|início|fim|obs   Q|data|posto|PREP|quantidade|lotes   R|data|posto|PREP|kg|pessoas|início|fim|obs */
@@ -1317,8 +1317,8 @@ T|RKC|Raquel;Kawane;Carla
 T|G4|Gisele;Roland;Diogo;José
 T|G6|Raquel;Kawane;Gisele;Roland;Diogo;José
 T|V4|Vênus;Priscila;Amanda;Tainar
-T|F4|Freitas;Gabi;José;Let
-T|VF6|Vênus;Priscila;Freitas;Gabi;José;Let
+T|F4|Freitas;Gabi;José;Letícia
+T|VF6|Vênus;Priscila;Freitas;Gabi;José;Letícia
 T|AT|Amanda;Tainar
 T|D4|Diana;Carla;Roland;José
 T|D4R|Diana;Carla;Roland;Maynara
@@ -1592,7 +1592,292 @@ R|2026-12-12|Cozinha quente|Tomate grape assado|1,532|Anônimo|20:45|21:00|
 R|2026-12-12|Cozinha quente|Abóbora assada|9,900|Anônimo|19:13|19:32|
 R|2026-12-12|Cozinha quente|Berinjela nasu||Anônimo|19:43||Só o início anotado.
 R|2026-12-12|Cozinha quente|Gergilim|2,901|Anônimo|20:51|21:20|Item escrito à mão abaixo da folha.
+T|DCRJ|Diana;Carla;Roland;José
+T|RKMG|Raquel;Kawane;Maynara;Gabi
+T|RK6G|Diana;Carla;Raquel;Kawane;Maynara;Gabi
+T|DRJ|Diogo;Roland;José
+P|2026-12-12|poke-phila||A|117|117|DCRJ|06:30|07:21|09:00
+P|2026-12-12|poke-frango||A|77|77|DCRJ|06:30|07:21|09:00
+P|2026-12-12|poke-classico||B|68|68|DCRJ|07:21|07:59|09:00
+P|2026-12-12|poke-salmao-camarao||B|36|36|DCRJ|07:21|07:59|09:00
+P|2026-12-12|poke-nikkei||B|43|43|DCRJ|07:59|08:20|09:00
+P|2026-12-12|poke-berinjela||C|16|16|DCRJ|08:20|08:32|09:00
+P|2026-12-12|oni-camarao|1|A|46|87|RKMG|06:30|06:45|09:00
+P|2026-12-12|oni-cogumelo||B|46|46|RKMG|06:45|07:03|09:00
+P|2026-12-12|oni-frango|1|A|59|113|RKMG|07:03|07:21|09:00
+P|2026-12-12|oni-pasta-salmao|1|A|63|121|RKMG|07:21|07:39|09:00
+P|2026-12-12|oni-pasta-atum||B|65|65|RKMG|07:39|08:02|09:00
+P|2026-12-12|oni-atum-spicy|1|A|92|176|RKMG|08:02|08:30|09:00
+P|2026-12-12|oni-phila|1|A|191|376|RK6G|08:30|09:11|09:00
+P|2026-12-12|oni-camarao|2|A|0|41|RKMG|09:11|09:20|11:00
+P|2026-12-12|oni-frango|2|A|0|54|RKMG|09:20|09:30|11:00
+P|2026-12-12|oni-pasta-salmao|2|A|0|58|RKMG|09:30|09:42|11:00
+P|2026-12-12|oni-atum-spicy|2|A|0|84|RKMG|09:42|09:59|11:00
+P|2026-12-12|oni-phila|2|A|0|185|RK6G|09:59|10:37|11:00
+P|2026-12-12|maki-phila||A|104|104|Diogo|06:30|09:09|09:00
+P|2026-12-12|maki-cogumelo||C|27|27|DRJ|09:09|09:34|11:00
+P|2026-12-12|maki-camarao||B|75|75|DRJ|09:34|10:18|11:00
+P|2026-12-12|sal-burrata||C|14|14|RJ|08:32|08:41|09:00
+P|2026-12-12|sal-arabe||C|15|15|RJ|08:41|08:53|09:00
+P|2026-12-12|sal-caesar||C|14|14|RJ|08:53|09:08|11:00
+P|2026-12-12|sal-classica||C|14|14|RJ|09:08|09:23|11:00
+M|2026-12-12|poke-phila,poke-frango|117,77||DCRJ|06:26|07:30|Anotação extra no Frango ("7:20") com leitura incerta.
+M|2026-12-12|poke-classico,poke-salmao-camarao|68,36||DCRJ|08:00|09:10|
+M|2026-12-12|poke-nikkei|43||DCRJ|06:40|07:40|
+M|2026-12-12|poke-berinjela|16||DCRJ|07:50|08:20|
+M|2026-12-12|oni-camarao|46|1|RKMG|06:40|07:20|
+M|2026-12-12|oni-cogumelo|46||RKMG|06:15|07:05|
+M|2026-12-12|oni-frango|59|1|RKMG|06:53|07:50|
+M|2026-12-12|oni-pasta-salmao|63|1|RKMG|07:13|08:30|
+M|2026-12-12|oni-pasta-atum|65||RKMG|07:30|08:10|
+M|2026-12-12|oni-atum-spicy|92|1|RKMG|07:47|09:10|
+M|2026-12-12|oni-phila|191|1|RK6G|08:12|09:40|
+M|2026-12-12|oni-camarao|41|2|RKMG|09:39|10:00|
+M|2026-12-12|oni-frango|54|2|RKMG|09:49|11:20|
+M|2026-12-12|oni-pasta-salmao|58|2|RKMG|10:10|11:00|
+M|2026-12-12|oni-atum-spicy|84|2|RKMG|10:30|11:44|
+M|2026-12-12|oni-phila|185|2|RK6G|10:55|12:38|
+M|2026-12-12|maki-phila|104||Diogo|08:10|10:20|
+M|2026-12-12|maki-cogumelo|27||DRJ|09:02|10:40|
+M|2026-12-12|maki-camarao|75||DRJ|09:28|11:10|
+M|2026-12-12|sal-burrata|14||RJ|11:25|11:50|
+M|2026-12-12|sal-arabe|15||RJ|11:25|11:50|
+M|2026-12-12|sal-caesar|14||RJ|08:20|08:40|
+M|2026-12-12|sal-classica|14||RJ|09:00|09:15|
+T|D4L|Diana;Carla;Roland;Letícia
+T|RKMM|Raquel;Kawane;Maynara;Magno
+T|RK6M|Diana;Carla;Raquel;Kawane;Maynara;Magno
+T|MKL|Roland;Letícia;Raquel;Kawane
+T|RL|Roland;Letícia
+P|2026-12-14|poke-phila||A|117|117|D4L|06:30|07:21|09:00
+P|2026-12-14|poke-frango||A|85|85|D4L|06:30|07:21|09:00
+P|2026-12-14|poke-classico||B|67|67|D4L|07:21|07:58|09:00
+P|2026-12-14|poke-salmao-camarao||B|34|34|D4L|07:21|07:58|09:00
+P|2026-12-14|poke-nikkei||B|39|39|D4L|07:58|08:17|09:00
+P|2026-12-14|poke-berinjela||C|17|17|D4L|08:17|08:30|09:00
+P|2026-12-14|oni-cogumelo||B|33|33|RKMM|06:30|06:43|09:00
+P|2026-12-14|oni-camarao|1|A|40|76|RKMM|06:43|06:56|09:00
+P|2026-12-14|oni-frango|1|A|53|102|RKMM|06:56|07:12|09:00
+P|2026-12-14|oni-pasta-salmao|1|A|54|104|RKMM|07:12|07:28|09:00
+P|2026-12-14|oni-pasta-atum||B|58|58|RKMM|07:28|07:48|09:00
+P|2026-12-14|oni-atum-spicy|1|A|80|153|RKMM|07:48|08:13|09:00
+P|2026-12-14|oni-phila|1|A|172|337|RK6M|08:13|08:54|09:00
+P|2026-12-14|oni-camarao|2|A|0|36|RKMM|08:54|09:02|11:00
+P|2026-12-14|oni-frango|2|A|0|49|RKMM|09:02|09:12|11:00
+P|2026-12-14|oni-pasta-salmao|2|A|0|50|RKMM|09:12|09:22|11:00
+P|2026-12-14|oni-atum-spicy|2|A|0|73|RKMM|09:22|09:37|11:00
+P|2026-12-14|oni-phila|2|A|0|165|RK6M|09:37|10:11|11:00
+P|2026-12-14|maki-phila||A|90|90|MKL|09:27|10:24|11:00
+P|2026-12-14|maki-cogumelo||C|22|22|MKL|10:24|10:33|11:00
+P|2026-12-14|maki-camarao||B|70|70|MKL|10:33|11:04|13:00
+P|2026-12-14|sal-burrata||C|17|17|RL|08:30|08:42|09:00
+P|2026-12-14|sal-arabe||C|17|17|RL|08:42|08:55|09:00
+P|2026-12-14|sal-caesar||C|15|15|RL|08:55|09:11|11:00
+P|2026-12-14|sal-classica||C|15|15|RL|09:11|09:27|11:00
+M|2026-12-14|poke-phila|117||D4L|06:20|07:35|Plano previa dupla com Frango; a folha anota horários separados.
+M|2026-12-14|poke-frango|85||D4L|08:15|08:45|Horário com leitura incerta (anotado ao lado do Frango).
+M|2026-12-14|poke-classico,poke-salmao-camarao|67,34||D4L|07:25|08:00|
+M|2026-12-14|poke-nikkei|39||D4L|06:32|07:15|
+M|2026-12-14|poke-berinjela|17||D4L|07:25|08:00|
+M|2026-12-14|oni-cogumelo|33||RKMM|06:25|06:50|
+M|2026-12-14|oni-camarao|40|1|RKMM|07:15|07:52|
+M|2026-12-14|oni-frango|53|1|RKMM|06:34|07:10|
+M|2026-12-14|oni-pasta-salmao|54|1|RKMM|07:50|08:30|
+M|2026-12-14|oni-pasta-atum|58||RKMM|06:54|07:34|
+M|2026-12-14|oni-atum-spicy|80|1|RKMM|07:20|08:10|
+M|2026-12-14|oni-phila|172|1|RK6M|08:07|09:30|
+M|2026-12-14|oni-camarao|36|2|RKMM|11:56|12:14|
+M|2026-12-14|oni-frango|49|2|RKMM|10:11|10:50|
+M|2026-12-14|oni-pasta-salmao|50|2|RKMM|10:33|11:18|
+M|2026-12-14|oni-atum-spicy|73|2|RKMM|10:59|11:54|
+M|2026-12-14|oni-phila|165|2|RK6M|09:45|10:30|
+M|2026-12-14|maki-phila|90||MKL|08:00|09:20|
+M|2026-12-14|maki-cogumelo|22||MKL|09:15|09:40|
+M|2026-12-14|maki-camarao|70||MKL|09:45|10:30|
+M|2026-12-14|sal-burrata|17||RL|07:50|08:20|
+M|2026-12-14|sal-arabe|17||RL|07:40|08:20|
+M|2026-12-14|sal-caesar|15||RL|07:40|08:30|
+M|2026-12-14|sal-classica|15||RL|08:30|09:00|
+T|PK4|Vênus;Gisele;Amanda;Freelancer 1
+T|PK5|Vênus;Amanda;Gisele;Freelancer 1;Freelancer 3
+T|TMP|Tainar;Mônica M;Priscila
+T|TMP4|Tainar;Mônica M;Priscila;Anônimo
+T|GF|Gisele;Freelancer 1
+T|FF|Freelancer 1;Freelancer 3
+P|2026-12-15|poke-phila||A|102|117|PK4|06:30|07:22|09:00
+P|2026-12-15|poke-frango||A|90|100|PK5|07:22|08:02|09:00
+P|2026-12-15|poke-salmao-camarao||B|34|38|PK5|08:02|08:33|09:00
+P|2026-12-15|poke-classico||B|67|75|PK5|08:33|09:08|11:00
+P|2026-12-15|poke-nikkei||B|38|43|PK5|09:08|09:26|11:00
+P|2026-12-15|poke-berinjela||C|16|16|PK5|09:26|09:37|11:00
+P|2026-12-15|oni-phila|1|A|188|399|TMP|06:30|07:48|09:00
+P|2026-12-15|oni-atum-spicy|1|A|73|155|TMP|07:48|08:23|09:00
+P|2026-12-15|oni-frango|1|A|60|129|TMP|08:23|08:51|09:00
+P|2026-12-15|oni-pasta-salmao|1|A|62|135|TMP|08:51|09:19|11:00
+P|2026-12-15|oni-camarao|1|A|43|93|TMP|09:19|09:42|11:00
+P|2026-12-15|oni-pasta-atum|1|B|56|68|TMP|09:42|09:59|11:00
+P|2026-12-15|oni-cogumelo|1|B|26|54|TMP|09:59|10:15|11:00
+P|2026-12-15|oni-phila|2|A|0|184|TMP|10:15|11:32|13:00
+P|2026-12-15|oni-atum-spicy|2|A|0|71|TMP|11:32|12:07|13:00
+P|2026-12-15|oni-frango|2|A|0|59|TMP|12:07|12:35|13:00
+P|2026-12-15|oni-pasta-salmao|2|A|0|62|TMP|12:35|13:03|13:00
+P|2026-12-15|oni-camarao|2|A|0|42|TMP|13:03|13:25|13:00
+P|2026-12-15|oni-pasta-atum|2|B|0|32|TMP|13:25|13:44|13:00
+P|2026-12-15|oni-cogumelo|2|B|0|26|TMP|13:44|14:00|13:00
+P|2026-12-15|maki-phila||A|107|116|GF|09:37|11:14|13:00
+P|2026-12-15|maki-camarao||B|73|79|GF|11:14|12:29|13:00
+P|2026-12-15|maki-cogumelo||C|26|29|GF|12:29|12:56|13:00
+P|2026-12-15|sal-burrata||C|15|16|FF|09:37|09:49|11:00
+P|2026-12-15|sal-arabe||C|16|16|FF|09:49|10:04|11:00
+P|2026-12-15|sal-caesar||C|15|15|FF|10:04|10:23|11:00
+P|2026-12-15|sal-classica||C|14|12|FF|10:23|10:41|11:00
+M|2026-12-15|poke-phila,poke-frango|107,83||PK5||07:57|Feitos juntos (chave na folha). Quantidades escritas à mão (102→107, 90→83). Início riscado, ilegível. Folha marca 4 pessoas no Philadelphia e 5 no Frango.
+M|2026-12-15|poke-classico,poke-salmao-camarao|67,30||PK5|07:50|09:00|Mesmo horário anotado nos dois: lançados juntos. Salmão com Camarão corrigido à mão (34→30).
+M|2026-12-15|poke-nikkei|38||Anônimo;Anônimo;Anônimo|07:50|08:30|Folha marca 3 pessoas (circulado), sem dizer quais. Quantidade com leitura incerta.
+M|2026-12-15|poke-berinjela|16||PK5|07:50|08:30|
+M|2026-12-15|oni-phila|188|1|TMP|06:30|07:22|
+M|2026-12-15|oni-atum-spicy|81|1|TMP|07:22|07:45|Quantidade escrita à mão (73→81).
+M|2026-12-15|oni-frango|60|1|TMP|07:45|07:55|Quantidade escrita à mão.
+M|2026-12-15|oni-pasta-salmao|62|1|TMP4|07:53|08:12|Quantidade escrita à mão; folha corrigida para 4 pessoas (4ª não identificada).
+M|2026-12-15|oni-camarao|43|1|TMP4|08:44|09:40|Horários com leitura incerta; folha corrigida para 4 pessoas (4ª não identificada).
+M|2026-12-15|oni-pasta-atum|56|1|TMP4|08:11|08:24|Quantidade escrita à mão; folha corrigida para 4 pessoas (4ª não identificada).
+M|2026-12-15|oni-cogumelo|41|1|TMP|08:24|08:36|Quantidade escrita à mão (41).
+M|2026-12-15|maki-phila|107||Tainar;Anônimo|08:45|09:40|Gisele/Freelancer riscados e "Taynar" escrito à mão; fim com leitura incerta.
+M|2026-12-15|maki-camarao|73||GF|09:10|09:43|
+M|2026-12-15|sal-arabe|16||Anônimo;Anônimo|08:26|08:46|Nomes escritos à mão no lugar dos freelancers, leitura incerta.
+M|2026-12-15|sal-classica|14||Anônimo;Anônimo|08:15|08:30|Nomes escritos à mão no lugar dos freelancers, leitura incerta.
+Q|2026-12-12|Hortifruti|Abóbora|6,000 kg|—
+Q|2026-12-12|Hortifruti|Alface americana|2,250 kg|bowls de 100 g
+Q|2026-12-12|Hortifruti|Berinjela|2,000 kg|—
+Q|2026-12-12|Hortifruti|Cebolinha|4,613 kg|—
+Q|2026-12-12|Hortifruti|Cenoura|0,675 kg|—
+Q|2026-12-12|Hortifruti|Manga|5,941 kg|—
+Q|2026-12-12|Hortifruti|Mix de folhas higienizada|5,760 kg|72 bowls de 80 g
+Q|2026-12-12|Hortifruti|Ovo de codorna ralado|2,450 kg|—
+Q|2026-12-12|Hortifruti|Pepino japonês|14,161 kg|—
+Q|2026-12-12|Hortifruti|Queijo parmesão|0,270 kg|—
+Q|2026-12-12|Hortifruti|Talo cebolinha|0,100 kg|—
+Q|2026-12-12|Hortifruti|Tomate cereja|10,753 kg|—
+Q|2026-12-12|Hortifruti|Picles repolho roxo|6,300 kg|14 × 450 g
+Q|2026-12-12|Hortifruti|Sunomono|11,392 kg|16 × 712 g
+R|2026-12-12|Hortifruti|Alface americana|1,000|Gabi|15:40|16:10|Anotado "10" (bowls de 100 g) = 1,000 kg.
+R|2026-12-12|Hortifruti|Berinjela|2,978|Lucas|17:40|18:30|
+R|2026-12-12|Hortifruti|Cebolinha|2,114|Maynara|16:49|17:03|
+R|2026-12-12|Hortifruti|Cenoura|0,675|Lucas|19:10|19:30|Kg feitos não anotado: usado o planejado.
+R|2026-12-12|Hortifruti|Manga|5,200|Roland|14:40|17:12|
+R|2026-12-12|Hortifruti|Mix de folhas higienizada|5,760|Gabi|16:30|18:00|Anotado "72" (bowls de 80 g) = 5,760 kg.
+R|2026-12-12|Hortifruti|Ovo de codorna ralado|1,700|Raquel|16:43|16:57|
+R|2026-12-12|Hortifruti|Queijo parmesão|0,726|Raquel|16:07|16:31|
+R|2026-12-12|Hortifruti|Talo cebolinha|0,610|Maynara|17:36|17:39|
+R|2026-12-12|Hortifruti|Tomate cereja|10,420|Maynara|14:45|15:07|
+R|2026-12-12|Hortifruti|Picles repolho roxo|6,300|Kawane|17:30|18:20|Kg feitos não anotado: usado o planejado.
+R|2026-12-12|Hortifruti|Sunomono|11,392|Kawane|16:30|17:05|Kg feitos não anotado: usado o planejado.
+Q|2026-12-12|Recheios|Alho poró|0,525 kg|—
+Q|2026-12-12|Recheios|Cebola roxa|1,410 kg|—
+Q|2026-12-12|Recheios|Pasta de salmão|5,698 kg|22 × 259 g
+Q|2026-12-12|Recheios|Pasta de edamame|1,253 kg|1 × 1,253 kg
+Q|2026-12-12|Recheios|Recheio Philadelphia maki|4,140 kg|4 × 1,035 kg
+Q|2026-12-12|Recheios|Recheio cogumelo assado|4,140 kg|9 × 460 g
+Q|2026-12-12|Recheios|Recheio camarão tartar spicy|6,300 kg|35 × 180 g
+Q|2026-12-12|Recheios|Recheio pasta de atum|4,455 kg|11 × 405 g
+Q|2026-12-12|Recheios|Recheio atum spicy|12,495 kg|51 × 245 g
+Q|2026-12-12|Recheios|Recheio frango teriyaki|6,928 kg|16 × 433 g
+Q|2026-12-12|Recheios|Recheio pasta de salmão|7,520 kg|16 × 470 g
+Q|2026-12-12|Recheios|Recheio Philadelphia onigiri|25,300 kg|55 × 460 g
+Q|2026-12-12|Molhos|Maionese base leite|11,920 kg|8 × 1,490 kg
+Q|2026-12-12|Molhos|Maionese katsuobushi|2,640 kg|22 × 120 g
+Q|2026-12-12|Molhos|Maionese tahine|3,096 kg|3 × 1,032 kg
+Q|2026-12-12|Molhos|Maionese picante|6,744 kg|12 × 562 g
+Q|2026-12-12|Molhos|Molho shoyu clássico|2,280 kg|4 × 570 g
+Q|2026-12-12|Molhos|Molho caesar|1,665 kg|3 × 555 g
+Q|2026-12-12|Molhos|Molho pesto|1,080 kg|porcionar
+Q|2026-12-12|Molhos|Coalhada temperada|1,275 kg|—
+Q|2026-12-12|Molhos|Couscous temperado|2,928 kg|—
+R|2026-12-12|Molhos|Coalhada temperada|0,740|Kawane|15:25|15:35|
+R|2026-12-12|Molhos|Couscous temperado|1,456|Kawane|15:37|16:10|
+Q|2026-12-12|Proteínas|Filé de frango grelhado em cubos|12,321 kg|—
+Q|2026-12-12|Proteínas|Salmão bits em cubos|17,350 kg|—
+Q|2026-12-12|Proteínas|Salmão fresco 2V cubos|24,596 kg|—
+R|2026-12-12|Proteínas|Salmão bits em cubos|18|Anônimo|11:00|15:00|Anotado "18 kg, 11h–15h"; nome ao lado ilegível.
+Q|2026-12-13|Cozinha quente|Salmão assado|4,559 kg|1 × 4,559 kg
+Q|2026-12-13|Cozinha quente|Cogumelo assado|2,481 kg|1 × 2,481 kg
+Q|2026-12-13|Cozinha quente|Atum confitado|2,282 kg|1 × 2,282 kg
+Q|2026-12-13|Cozinha quente|Camarão temperado|6,448 kg|4 × 1,612 kg
+Q|2026-12-13|Cozinha quente|Tomate grape assado|0,952 kg|1 × 952 g
+Q|2026-12-13|Cozinha quente|Pangratatto|1,070 kg|1 × 1,070 kg
+Q|2026-12-13|Cozinha quente|Abóbora assada|5,256 kg|2 × 2,628 kg
+Q|2026-12-13|Cozinha quente|Berinjela nasu|2,924 kg|1 × 2,924 kg
+R|2026-12-13|Cozinha quente|Cogumelo assado|2,481|Anônimo|10:30|11:38|Kg feitos não anotado: usado o planejado. Fim com leitura incerta (11:38 ou 11:33).
+R|2026-12-13|Cozinha quente|Camarão temperado|6,448|Anônimo|10:44|11:27|Kg feitos não anotado: usado o planejado.
+Q|2026-12-13|Arroz|Arroz shari|204,336 kg|8 fornadas · 44 GNs
+Q|2026-12-13|Hortifruti|Abóbora|4,000 kg|—
+Q|2026-12-13|Hortifruti|Alho poró|0,375 kg|—
+Q|2026-12-13|Hortifruti|Berinjela|2,000 kg|—
+Q|2026-12-13|Hortifruti|Cebolinha|3,887 kg|—
+Q|2026-12-13|Hortifruti|Cenoura|0,675 kg|—
+Q|2026-12-13|Hortifruti|Manga|4,849 kg|—
+Q|2026-12-13|Hortifruti|Ovo de codorna ralado|2,350 kg|—
+Q|2026-12-13|Hortifruti|Pepino japonês|11,622 kg|—
+Q|2026-12-13|Hortifruti|Queijo parmesão|0,270 kg|—
+Q|2026-12-13|Hortifruti|Repolho roxo|3,600 kg|—
+Q|2026-12-13|Hortifruti|Talo cebolinha|0,050 kg|—
+Q|2026-12-13|Hortifruti|Tomate cereja|9,784 kg|—
+Q|2026-12-13|Hortifruti|Picles repolho roxo|5,400 kg|12 × 450 g
+Q|2026-12-13|Hortifruti|Sunomono|9,968 kg|14 × 712 g
+R|2026-12-13|Hortifruti|Cebolinha|3,887|Anônimo|18:40|19:00|Kg feitos não anotado: usado o planejado.
+R|2026-12-13|Hortifruti|Cenoura|0,675|Priscila|13:10|13:20|Kg feitos não anotado: usado o planejado. Início corrigido à mão (18:10 → 13:10). "Pri" lido como Priscila.
+R|2026-12-13|Hortifruti|Ovo de codorna ralado|2,350|Priscila|12:40|12:58|Kg feitos não anotado: usado o planejado. Início com leitura incerta (12:40 ou 12:50). "Pri" lido como Priscila.
+R|2026-12-13|Hortifruti|Pepino japonês|8,320|Amanda|14:19|14:42|Início com leitura incerta (14:19 ou 14:21).
+R|2026-12-13|Hortifruti|Queijo parmesão|0,270|Priscila|13:35|14:00|Kg feitos não anotado: usado o planejado. Horários escritos na coluna de kg. "Pri" lido como Priscila.
+R|2026-12-13|Hortifruti|Repolho roxo|3,020|Amanda|15:45|15:58|
+Q|2026-12-13|Proteínas|Atum em cubos|6,290 kg|—
+Q|2026-12-13|Proteínas|Filé de frango grelhado em cubos|11,970 kg|—
+Q|2026-12-13|Proteínas|Filé de frango grelhado em cubos onigiri|3,500 kg|—
+Q|2026-12-13|Proteínas|Filé de frango grelhado fatiado|6,615 kg|—
+Q|2026-12-13|Proteínas|Salmão bits em cubos|13,450 kg|—
+Q|2026-12-13|Proteínas|Salmão fresco 2V cubos|20,904 kg|—
+Q|2026-12-13|Proteínas|Salmão fresco sashimi|4,056 kg|—
+R|2026-12-13|Proteínas|Atum em cubos|6,936|Anônimo|10:05|13:50|
+Q|2026-12-13|Recheios|Cebola roxa|1,020 kg|—
+Q|2026-12-13|Recheios|Pasta de salmão|4,662 kg|18 × 259 g
+Q|2026-12-13|Recheios|Pasta de edamame|1,253 kg|1 × 1,253 kg
+Q|2026-12-13|Recheios|Recheio Philadelphia maki|3,105 kg|3 × 1,035 kg
+Q|2026-12-13|Recheios|Recheio cogumelo assado|2,760 kg|6 × 460 g
+Q|2026-12-13|Recheios|Recheio camarão tartar spicy|4,500 kg|25 × 180 g
+Q|2026-12-13|Recheios|Recheio pasta de atum|4,050 kg|10 × 405 g
+Q|2026-12-13|Recheios|Recheio atum spicy|9,065 kg|37 × 245 g
+Q|2026-12-13|Recheios|Recheio frango teriyaki|6,062 kg|14 × 433 g
+Q|2026-12-13|Recheios|Recheio pasta de salmão|6,110 kg|13 × 470 g
+Q|2026-12-13|Recheios|Recheio Philadelphia onigiri|19,780 kg|43 × 460 g
+R|2026-12-13|Recheios|Pasta de salmão|5,312|Amanda|17:48|18:04|
+R|2026-12-13|Recheios|Recheio Philadelphia maki|3,098|Amanda|17:32|17:42|
+R|2026-12-13|Recheios|Recheio cogumelo assado|2,840|Amanda|14:12|14:19|
+R|2026-12-13|Recheios|Recheio camarão tartar spicy|4,134|Amanda|13:50|14:09|
+R|2026-12-13|Recheios|Recheio pasta de atum|4,180|Amanda|14:30|14:50|Fim com leitura incerta (14:50 ou 14:58).
+R|2026-12-13|Recheios|Recheio atum spicy|9,290|Amanda|15:02|15:30|
+R|2026-12-13|Recheios|Recheio frango teriyaki|6,226|Amanda|16:04|16:26|
+R|2026-12-13|Recheios|Recheio pasta de salmão|6,462|Amanda|18:05|18:12|
+Q|2026-12-13|Molhos|Maionese base leite|8,940 kg|6 × 1,490 kg
+Q|2026-12-13|Molhos|Maionese katsuobushi|2,160 kg|18 × 120 g
+Q|2026-12-13|Molhos|Maionese picante|5,058 kg|9 × 562 g
+Q|2026-12-13|Molhos|Molho shoyu clássico|1,140 kg|2 × 570 g
+Q|2026-12-13|Molhos|Molho caesar|1,665 kg|3 × 555 g
+Q|2026-12-13|Molhos|Molho pesto|1,148 kg|porcionar
+Q|2026-12-13|Molhos|Coalhada temperada|1,275 kg|3 × 425 g
+Q|2026-12-13|Molhos|Couscous temperado|2,928 kg|2 × 1,464 kg
+R|2026-12-13|Molhos|Maionese picante|4,470|Anônimo|11:19|11:40|
+R|2026-12-13|Molhos|Coalhada temperada|1|Anônimo|10:03|10:23|Anotado "1 kg".
+Q|2026-12-15|Cozinha quente|Abóbora assada|5,3 kg|—
+Q|2026-12-15|Cozinha quente|Atum confitado|1,4 kg|—
+Q|2026-12-15|Cozinha quente|Berinjela nasu|2 kg|—
+Q|2026-12-15|Cozinha quente|Camarão temperado|6,2 kg|—
+Q|2026-12-15|Cozinha quente|Cogumelo assado|2,3 kg|—
+Q|2026-12-15|Cozinha quente|Pangratatto|0,2 kg|—
+Q|2026-12-15|Cozinha quente|Salmão assado|3,8 kg|—
+Q|2026-12-15|Cozinha quente|Tomate grape assado|0,7 kg|—
+Q|2026-12-15|Arroz|Arroz shari|204,9 kg|—
 `;
+const HIST_VER=2; // aumente ao acrescentar linhas: navegadores que já abriram a ferramenta recebem só o que falta
 function hashTxt(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(36);}
 function carregarHistorico(){
   const T={};let nR=0,nP=0;const idsR=new Set(S.registros.map(r=>r.id)),idsP=new Set(S.plano.map(p=>p.id)),idsQ=new Set(S.planoPrep.map(p=>p.id));
@@ -1610,11 +1895,14 @@ function carregarHistorico(){
     if(f[0]==='R'){S.registros.push({id,data:f[1],tipo:'prep',praca:f[2],prep:f[3],kg:num(f[4]),pessoas:ps,inicio:f[6],fim:f[7],envio:'',obs:['Transcrito da foto da folha de PREPs.',f[8]].filter(Boolean).join(' '),hist:true});nR++;}
     ps.forEach(p=>garantirPessoa(p.nome,''));
   }
-  S.historicoCarregado=true;salvar();return{nR,nP};
+  // "Let" (09/12) é a Letícia: unifica o nome nos registros já salvos
+  for(const r of S.registros)for(const p of r.pessoas||[])if(p.nome==='Let')p.nome='Letícia';
+  S.pessoas=S.pessoas.filter(x=>x.nome!=='Let');garantirPessoa('Letícia','');
+  S.historicoCarregado=true;S.historicoVersao=HIST_VER;salvar();return{nR,nP};
 }
 
 /* ================= INICIALIZAÇÃO ================= */
-if(!S.historicoCarregado)carregarHistorico();
+if(!S.historicoCarregado||(S.historicoVersao||1)<HIST_VER)carregarHistorico();
 initLancar();initPlan();initPessoas();initEvolucao();initDias();initPadrao();initDados();
 $('#f-data').value=hoje();
 render();
