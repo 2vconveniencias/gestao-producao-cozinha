@@ -1098,7 +1098,7 @@ function renderPainel(){
   _charts={};const G=S.ui.pnGrupo==='prep'?'prep':'montado';const un=G==='prep'?'kg/h':'un/h';const dec=G==='prep'?1:0;const f=v=>fmtN(v,dec);
   $$('#pn-grupo button').forEach(b=>b.classList.toggle('on',b.dataset.v===G));
   const todos=ritmos().filter(o=>o.tipo===G);
-  const datas=[...new Set(todos.map(o=>o.data))].sort();
+  const datas=[...new Set(ritmos().map(o=>o.data))].sort(); // período padrão: do 1º ao último dia com qualquer registro
   if(!$('#pn-ate').value)$('#pn-ate').value=datas[datas.length-1]||hoje();
   if(!$('#pn-de').value)$('#pn-de').value=datas[0]||addDias($('#pn-ate').value,-(S.config.nDias-1));
   const de=$('#pn-de').value,ate=$('#pn-ate').value;
@@ -1451,7 +1451,7 @@ function initDados(){
   $('#cf-zerar').addEventListener('click',()=>{if(!confirm('Apagar TODOS os dados deste navegador? Exporte um backup antes.'))return;if(prompt('Para confirmar, digite APAGAR')!=='APAGAR')return;S=defaults();salvar();invalidar();render();});
 }
 
-/* ================= HISTÓRICO TRANSCRITO DAS FOLHAS (08 a 15/12/2026) =================
+/* ================= HISTÓRICO TRANSCRITO DAS FOLHAS (08 a 17/12/2026) =================
    Fonte: fotos dos Mapas de Produção e das Folhas de PREPs preenchidas à mão.
    Regras da transcrição: só entra o que está legível; quantidade realizada = quantidade planejada do lote
    (a folha não traz a quantidade real); pessoas = equipe impressa, com as correções feitas à mão;
@@ -2014,17 +2014,277 @@ Q|2026-12-13|Molhos|Coalhada temperada|1,275 kg|3 × 425 g
 Q|2026-12-13|Molhos|Couscous temperado|2,928 kg|2 × 1,464 kg
 R|2026-12-13|Molhos|Maionese picante|4,470|Anônimo|11:19|11:40|
 R|2026-12-13|Molhos|Coalhada temperada|1|Anônimo|10:03|10:23|Anotado "1 kg".
-Q|2026-12-15|Cozinha quente|Abóbora assada|5,3 kg|—
-Q|2026-12-15|Cozinha quente|Atum confitado|1,4 kg|—
-Q|2026-12-15|Cozinha quente|Berinjela nasu|2 kg|—
-Q|2026-12-15|Cozinha quente|Camarão temperado|6,2 kg|—
-Q|2026-12-15|Cozinha quente|Cogumelo assado|2,3 kg|—
-Q|2026-12-15|Cozinha quente|Pangratatto|0,2 kg|—
-Q|2026-12-15|Cozinha quente|Salmão assado|3,8 kg|—
-Q|2026-12-15|Cozinha quente|Tomate grape assado|0,7 kg|—
-Q|2026-12-15|Arroz|Arroz shari|204,9 kg|—
+Q|2026-12-15|Cozinha quente|Salmão assado|4,559 kg|1 × 4,559 kg
+Q|2026-12-15|Cozinha quente|Cogumelo assado|2,481 kg|1 × 2,481 kg
+Q|2026-12-15|Cozinha quente|Atum confitado|2,282 kg|1 × 2,282 kg
+Q|2026-12-15|Cozinha quente|Camarão temperado|6,448 kg|4 × 1,612 kg
+Q|2026-12-15|Cozinha quente|Tomate grape assado|0,952 kg|1 × 952 g
+Q|2026-12-15|Cozinha quente|Pangratatto|1,115 kg|1 × 1,115 kg
+Q|2026-12-15|Cozinha quente|Abóbora assada|5,256 kg|2 × 2,628 kg
+Q|2026-12-15|Cozinha quente|Berinjela nasu|2,924 kg|1 × 2,924 kg
+R|2026-12-15|Cozinha quente|Salmão assado|4,802|Anônimo|15:05|15:30|
+R|2026-12-15|Cozinha quente|Cogumelo assado|2,688|Anônimo|12:40|13:17|
+R|2026-12-15|Cozinha quente|Tomate grape assado|1,050|Anônimo|13:45|14:10|
+R|2026-12-15|Cozinha quente|Abóbora assada|5,303|Anônimo|20:01|20:35|
+R|2026-12-15|Cozinha quente|Berinjela nasu|2,874|Anônimo|20:05|20:30|
+Q|2026-12-15|Arroz|Arroz shari|198,660 kg|8 fornadas · 43 GNs
+R|2026-12-15|Arroz|Arroz shari|253,8|Anônimo|10:31|18:41|Anotado "54 GNs"; convertido com 4,7 kg por GN (valor da folha).
+Q|2026-12-15|Hortifruti|Abóbora|4,000 kg|—
+Q|2026-12-15|Hortifruti|Alface americana|2,100 kg|21 bowls de 100 g
+Q|2026-12-15|Hortifruti|Berinjela|2,000 kg|—
+Q|2026-12-15|Hortifruti|Cebolinha|3,178 kg|—
+Q|2026-12-15|Hortifruti|Cenoura|0,630 kg|—
+Q|2026-12-15|Hortifruti|Manga|4,667 kg|—
+Q|2026-12-15|Hortifruti|Mix de folhas higienizada|5,280 kg|66 bowls de 80 g
+Q|2026-12-15|Hortifruti|Ovo de codorna ralado|2,160 kg|—
+Q|2026-12-15|Hortifruti|Pepino japonês|11,527 kg|—
+Q|2026-12-15|Hortifruti|Queijo parmesão|0,252 kg|—
+Q|2026-12-15|Hortifruti|Repolho roxo|3,600 kg|—
+Q|2026-12-15|Hortifruti|Talo cebolinha|0,050 kg|—
+Q|2026-12-15|Hortifruti|Tomate cereja|9,460 kg|—
+Q|2026-12-15|Hortifruti|Picles repolho roxo|5,400 kg|12 × 450 g
+Q|2026-12-15|Hortifruti|Pepino japonês drenado|8,748 kg|4 × 2,187 kg
+Q|2026-12-15|Hortifruti|Sunomono|9,256 kg|13 × 712 g
+R|2026-12-15|Hortifruti|Abóbora|4,000|Anônimo|16:39|17:00|
+R|2026-12-15|Hortifruti|Pepino japonês|12,000|Anônimo|09:48|10:28|
+R|2026-12-15|Hortifruti|Picles repolho roxo|8,396|Anônimo|12:20|12:35|
+R|2026-12-15|Hortifruti|Pepino japonês drenado|10,307|Anônimo|10:30|11:08|
+R|2026-12-15|Hortifruti|Sunomono|13,907|Anônimo|11:08|11:15|Fim com leitura incerta (11:15).
+R|2026-12-15|Hortifruti|Alface americana|2,100|Anônimo|15:50|16:55|Anotado "21 bowls" (de 100 g) = 2,100 kg.
+R|2026-12-15|Hortifruti|Berinjela|2,000|Anônimo|15:55|16:30|Kg feitos não anotado: usado o planejado.
+R|2026-12-15|Hortifruti|Manga|4,626|Anônimo|12:40|14:28|Início com leitura incerta.
+R|2026-12-15|Hortifruti|Mix de folhas higienizada|5,280|Anônimo|15:50|16:50|Anotado "66 bowls" (de 80 g) = 5,280 kg.
+R|2026-12-15|Hortifruti|Ovo de codorna ralado|2,084|Anônimo|14:50|15:30|
+R|2026-12-15|Hortifruti|Queijo parmesão|0,497|Anônimo|15:36|15:55|
+Q|2026-12-15|Proteínas|Atum em cubos|6,894 kg|—
+Q|2026-12-15|Proteínas|Filé de frango grelhado em cubos|11,601 kg|—
+Q|2026-12-15|Proteínas|Filé de frango grelhado em cubos onigiri|4,076 kg|—
+Q|2026-12-15|Proteínas|Filé de frango grelhado fatiado|5,940 kg|—
+Q|2026-12-15|Proteínas|Salmão bits em cubos|14,823 kg|—
+Q|2026-12-15|Proteínas|Salmão fresco 2V cubos|19,656 kg|—
+Q|2026-12-15|Proteínas|Salmão fresco sashimi|3,744 kg|—
+R|2026-12-15|Proteínas|Filé de frango grelhado em cubos|11,601|Anônimo|10:00|14:15|Kg feitos não anotado: usado o planejado. Feito ao mesmo tempo que o frango em cubos onigiri.
+R|2026-12-15|Proteínas|Filé de frango grelhado em cubos onigiri|4,076|Anônimo|10:00|14:15|Kg feitos não anotado: usado o planejado. Feito ao mesmo tempo que o frango em cubos.
+R|2026-12-15|Proteínas|Salmão bits em cubos|14,823|Anônimo|10:30|13:00|Kg feitos não anotado: usado o planejado.
+Q|2026-12-15|Recheios|Alho poró|0,390 kg|—
+Q|2026-12-15|Recheios|Cebola roxa|1,030 kg|—
+Q|2026-12-15|Recheios|Pasta de salmão|5,439 kg|21 × 259 g
+Q|2026-12-15|Recheios|Pasta de edamame|1,253 kg|1 × 1,253 kg
+Q|2026-12-15|Recheios|Recheio Philadelphia maki|4,140 kg|4 × 1,035 kg
+Q|2026-12-15|Recheios|Recheio maki camarão spicy|2,602 kg|3 × 867 g
+Q|2026-12-15|Recheios|Recheio cogumelo assado|3,220 kg|7 × 460 g
+Q|2026-12-15|Recheios|Recheio camarão tartar spicy|4,680 kg|26 × 180 g
+Q|2026-12-15|Recheios|Recheio pasta de atum|3,645 kg|9 × 405 g
+Q|2026-12-15|Recheios|Recheio atum spicy|9,310 kg|38 × 245 g
+Q|2026-12-15|Recheios|Recheio frango teriyaki|6,928 kg|16 × 433 g
+Q|2026-12-15|Recheios|Recheio pasta de salmão|7,050 kg|15 × 470 g
+Q|2026-12-15|Recheios|Recheio Philadelphia onigiri|19,780 kg|43 × 460 g
+R|2026-12-15|Recheios|Alho poró|0,397|Anônimo|11:40|12:20|
+R|2026-12-15|Recheios|Cebola roxa|1,000|Anônimo|11:15|11:30|
+R|2026-12-15|Recheios|Pasta de salmão|5,450|Anônimo|14:38|14:50|
+R|2026-12-15|Recheios|Recheio Philadelphia maki|4,120|Anônimo|17:20|17:30|Kg com leitura incerta.
+R|2026-12-15|Recheios|Recheio cogumelo assado|3,328|Anônimo|15:05|15:25|
+R|2026-12-15|Recheios|Recheio camarão tartar spicy|4,790|Anônimo|14:15|14:35|
+R|2026-12-15|Recheios|Recheio atum spicy|7,480|Anônimo|16:25|16:44|
+R|2026-12-15|Recheios|Recheio frango teriyaki|6,936|Anônimo|13:38|14:20|Fim com leitura incerta.
+R|2026-12-15|Recheios|Recheio pasta de salmão|8,080|Anônimo|14:40|14:53|Kg e início escritos abaixo da linha.
+R|2026-12-15|Recheios|Recheio Philadelphia onigiri|19,970|Anônimo|17:37|18:17|Fim com leitura incerta (18:17 ou 18:07).
+Q|2026-12-15|Molhos|Maionese base leite|10,430 kg|7 × 1,490 kg
+Q|2026-12-15|Molhos|Maionese katsuobushi|2,160 kg|18 × 120 g
+Q|2026-12-15|Molhos|Maionese tahine|3,096 kg|3 × 1,032 kg
+Q|2026-12-15|Molhos|Maionese picante|5,620 kg|10 × 562 g
+Q|2026-12-15|Molhos|Molho shoyu clássico|1,140 kg|2 × 570 g
+Q|2026-12-15|Molhos|Molho caesar|1,665 kg|3 × 555 g
+Q|2026-12-15|Molhos|Molho pesto|0,945 kg|porcionar
+Q|2026-12-15|Molhos|Coalhada temperada|1,275 kg|3 × 425 g
+Q|2026-12-15|Molhos|Couscous temperado|1,464 kg|1 × 1,464 kg
+R|2026-12-15|Molhos|Maionese base leite|8,900|Anônimo|11:13|11:29|Horários com leitura incerta.
+R|2026-12-15|Molhos|Maionese katsuobushi|1,510|Anônimo|11:52|11:59|
+R|2026-12-15|Molhos|Maionese picante|4,740|Anônimo|11:25|11:51|
+T|X2|Anônimo;Anônimo
+T|X3|Anônimo;Anônimo;Anônimo
+T|X4|Anônimo;Anônimo;Anônimo;Anônimo
+T|X6|Anônimo;Anônimo;Anônimo;Anônimo;Anônimo;Anônimo
+P|2026-12-16|poke-phila||A|107|119|X4|06:30|07:25|09:00
+P|2026-12-16|poke-frango||A|83|91|X4|07:25|08:11|09:00
+P|2026-12-16|poke-salmao-camarao||B|30|34|X4|08:11|08:45|09:00
+P|2026-12-16|poke-classico||B|67|74|X4|08:45|09:29|11:00
+P|2026-12-16|poke-nikkei||B|36|40|X4|09:29|09:49|11:00
+P|2026-12-16|poke-berinjela||C|16|12|X4|09:49|10:04|11:00
+P|2026-12-16|oni-phila||A|343|367|X3|06:30|08:53|09:00
+P|2026-12-16|oni-atum-spicy||A|130|137|X3|08:53|09:56|11:00
+P|2026-12-16|oni-frango||A|113|121|X4|09:56|10:37|11:00
+P|2026-12-16|oni-pasta-salmao||A|113|119|X4|10:37|11:16|13:00
+P|2026-12-16|oni-camarao||A|79|86|X4|11:16|11:47|13:00
+P|2026-12-16|oni-pasta-atum||B|56|60|X4|11:47|12:11|13:00
+P|2026-12-16|oni-cogumelo||B|41|45|X4|12:11|12:30|13:00
+P|2026-12-16|maki-phila||A|98|104|X2|10:04|11:32|13:00
+P|2026-12-16|maki-camarao||B|68|78|X2|11:32|12:42|13:00
+P|2026-12-16|maki-cogumelo||C|21|20|X6|12:42|12:49|13:00
+P|2026-12-16|sal-burrata||C|14|13|X2|10:04|10:15|11:00
+P|2026-12-16|sal-arabe||C|16|14|X2|10:15|10:30|11:00
+P|2026-12-16|sal-caesar||C|14|14|X2|10:30|10:47|11:00
+P|2026-12-16|sal-classica||C|14|9|X2|10:47|11:05|13:00
+M|2026-12-16|poke-phila|107||X4|06:21|07:25|
+M|2026-12-16|poke-frango|83||X4|08:05|09:10|
+M|2026-12-16|poke-salmao-camarao|30||X4|07:20|08:13|
+M|2026-12-16|poke-classico|67||X4|07:30|08:15|
+M|2026-12-16|poke-nikkei|36||X4|06:30|07:30|
+M|2026-12-16|poke-berinjela|16||X4|07:20|08:20|
+M|2026-12-16|oni-phila|343|1|X3|06:22|07:25|Horários escritos ao lado do envio.
+M|2026-12-16|oni-atum-spicy|130|1|X3|07:59|08:49|2ª remessa anotada só com início (10:24).
+M|2026-12-16|oni-frango|113|1|X4|07:17|08:12|2ª remessa anotada 9:12–9:38, sem quantidade separada: não lançada.
+M|2026-12-16|oni-pasta-salmao|113|1|X4|07:37|08:24|2ª remessa anotada só com início (9:35).
+M|2026-12-16|oni-cogumelo|41|1|X4|07:02|07:43|
+M|2026-12-16|maki-phila|98||X2|07:37|09:20|
+M|2026-12-16|maki-camarao|68||X2|09:25|10:40|
+M|2026-12-16|maki-cogumelo|21||X6|09:05|09:25|
+M|2026-12-16|sal-burrata|14||X2|08:42|09:10|
+M|2026-12-16|sal-arabe|16||X2|08:00|08:25|
+M|2026-12-16|sal-caesar|14||X2|07:50|08:05|
+M|2026-12-16|sal-classica|14||X2|08:34|08:50|
+Q|2026-12-16|Proteínas|Atum em cubos|4,700 kg|—
+Q|2026-12-16|Proteínas|Filé de frango grelhado em cubos|11,600 kg|—
+Q|2026-12-16|Proteínas|Filé de frango grelhado em cubos onigiri|3,400 kg|—
+Q|2026-12-16|Proteínas|Filé de frango grelhado fatiado|6,200 kg|—
+Q|2026-12-16|Proteínas|Salmão bits em cubos|12,300 kg|—
+Q|2026-12-16|Proteínas|Salmão fresco 2V cubos|19,000 kg|—
+Q|2026-12-16|Proteínas|Salmão fresco sashimi|3,900 kg|—
+R|2026-12-16|Proteínas|Atum em cubos|5,098|Anônimo|10:19|11:55|
+R|2026-12-16|Proteínas|Filé de frango grelhado em cubos|10,702|Anônimo|13:25|15:02|
+R|2026-12-16|Proteínas|Filé de frango grelhado fatiado|6,626|Anônimo|10:20|14:34|
+R|2026-12-16|Proteínas|Salmão bits em cubos|14,560|Anônimo|10:28|15:11|
+R|2026-12-16|Proteínas|Salmão fresco 2V cubos|20,260|Anônimo|10:40|14:25|Feito ao mesmo tempo que a apara e o sashimi.
+R|2026-12-16|Proteínas|Salmão fresco apara|3,000|Anônimo|10:40|14:25|Feito ao mesmo tempo que o salmão em cubos e o sashimi.
+R|2026-12-16|Proteínas|Salmão fresco sashimi|4,180|Anônimo|10:40|12:00|Feito ao mesmo tempo que o salmão em cubos e a apara.
+Q|2026-12-16|Recheios|Recheio frango teriyaki|5,900 kg|14 × 421 g
+Q|2026-12-16|Recheios|Recheio hand roll camarão spicy|2,200 kg|3 × 733 g
+Q|2026-12-16|Recheios|Recheio pasta de atum|3,700 kg|9 × 411 g
+Q|2026-12-16|Recheios|Recheio pasta de salmão|5,700 kg|12 × 475 g
+Q|2026-12-16|Recheios|Recheio Philadelphia maki|3,200 kg|3 × 1,067 kg
+Q|2026-12-16|Recheios|Recheio Philadelphia onigiri|18,500 kg|40 × 463 g
+R|2026-12-16|Recheios|Recheio frango teriyaki|5,720|Anônimo|10:30|10:40|
+R|2026-12-16|Recheios|Recheio pasta de atum|3,636|Anônimo|11:33|11:55|
+R|2026-12-16|Recheios|Recheio Philadelphia maki|3,138|Anônimo|15:30|15:40|
+R|2026-12-16|Recheios|Recheio Philadelphia onigiri|17,433|Anônimo|14:20|15:10|Fim com leitura incerta.
+Q|2026-12-16|Hortifruti|Abóbora|4,000 kg|—
+Q|2026-12-16|Hortifruti|Alface americana|2,100 kg|21 bowls de 100 g
+Q|2026-12-16|Hortifruti|Berinjela|2,000 kg|—
+Q|2026-12-16|Hortifruti|Cebolinha|3,215 kg|—
+Q|2026-12-16|Hortifruti|Cenoura|0,630 kg|—
+Q|2026-12-16|Hortifruti|Manga|3,705 kg|—
+Q|2026-12-16|Hortifruti|Mix de folhas higienizada|5,160 kg|65 bowls de 80 g
+Q|2026-12-16|Hortifruti|Ovo de codorna ralado|2,060 kg|—
+Q|2026-12-16|Hortifruti|Pepino japonês|8,916 kg|—
+Q|2026-12-16|Hortifruti|Queijo parmesão|0,252 kg|—
+Q|2026-12-16|Hortifruti|Repolho roxo|3,000 kg|—
+Q|2026-12-16|Hortifruti|Talo cebolinha|0,050 kg|—
+Q|2026-12-16|Hortifruti|Tomate cereja|7,882 kg|—
+Q|2026-12-16|Hortifruti|Picles repolho roxo|4,500 kg|10 × 450 g
+Q|2026-12-16|Hortifruti|Sunomono|7,120 kg|10 × 712 g
+R|2026-12-16|Hortifruti|Alface americana|2,100|Anônimo|15:10|17:10|Anotado "21" (bowls de 100 g) = 2,100 kg. Horários com leitura incerta.
+R|2026-12-16|Hortifruti|Berinjela|2,600|Anônimo|16:15|16:55|
+R|2026-12-16|Hortifruti|Cebolinha|0,895|Anônimo|16:15|16:58|
+R|2026-12-16|Hortifruti|Cenoura|0,620|Anônimo|15:24|16:02|
+R|2026-12-16|Hortifruti|Manga|3,640|Anônimo|12:39|14:07|
+R|2026-12-16|Hortifruti|Mix de folhas higienizada|5,200|Anônimo|17:53|19:00|Anotado "65" (bowls de 80 g) = 5,200 kg.
+R|2026-12-16|Hortifruti|Pepino japonês|2,910|Anônimo|14:39|15:55|
+R|2026-12-16|Hortifruti|Queijo parmesão|0,634|Anônimo|15:00|15:33|
+R|2026-12-16|Hortifruti|Talo cebolinha|0,460|Anônimo|16:20|16:26|
+R|2026-12-16|Hortifruti|Tomate cereja|12,970|Anônimo|13:37|14:10|
+R|2026-12-16|Hortifruti|Picles repolho roxo|4,756|Anônimo|16:31|16:39|
+R|2026-12-16|Hortifruti|Sunomono|13,871|Anônimo|11:40|12:55|
+R|2026-12-16|Hortifruti|Pepino maki|0,226|Anônimo|15:37|15:55|Escrito à mão abaixo da folha.
+Q|2026-12-16|Cozinha quente|Salmão assado|3,300 kg|1 × 3,300 kg
+Q|2026-12-16|Cozinha quente|Atum confitado|1,400 kg|1 × 1,400 kg
+Q|2026-12-16|Cozinha quente|Camarão temperado|5,800 kg|4 × 1,450 kg
+Q|2026-12-16|Cozinha quente|Cogumelo assado|2,100 kg|1 × 2,100 kg
+Q|2026-12-16|Cozinha quente|Abóbora assada|4,900 kg|2 × 2,450 kg
+Q|2026-12-16|Cozinha quente|Berinjela nasu|2,000 kg|1 × 2,000 kg
+Q|2026-12-16|Cozinha quente|Pangratatto|0,200 kg|1 × 200 g
+Q|2026-12-16|Cozinha quente|Tomate grape assado|0,700 kg|1 × 700 g
+R|2026-12-16|Cozinha quente|Salmão assado|4,447|Anônimo|14:22|14:40|
+R|2026-12-16|Cozinha quente|Camarão temperado|4,207|Anônimo|10:30|10:42|
+R|2026-12-16|Cozinha quente|Cogumelo assado|2,156|Anônimo|12:35|12:58|
+R|2026-12-16|Cozinha quente|Abóbora assada|4,216|Anônimo|19:20|19:28|
+R|2026-12-16|Cozinha quente|Berinjela nasu|3,095|Anônimo|18:01|18:32|
+R|2026-12-16|Cozinha quente|Tomate grape assado|1,180|Anônimo|19:24|19:32|
+Q|2026-12-16|Arroz|Arroz shari|187,100 kg|7 fornadas · 40 GNs
+Q|2026-12-16|Arroz|Porcionamento arroz bowl|87,700 kg|439 bowls (500 à mão)
+Q|2026-12-16|Arroz|Porcionamento arroz onigiri|83,216 kg|44 GNs (60 à mão)
+R|2026-12-16|Arroz|Arroz shari|197,4|Anônimo|10:00|18:01|Anotado "42 GN"; convertido com 4,7 kg por GN (valor da folha).
+Q|2026-12-17|Proteínas|Atum em cubos|6,700 kg|—
+Q|2026-12-17|Proteínas|Filé de frango grelhado em cubos|12,900 kg|—
+Q|2026-12-17|Proteínas|Filé de frango grelhado em cubos onigiri|4,200 kg|—
+Q|2026-12-17|Proteínas|Filé de frango grelhado fatiado|6,300 kg|—
+Q|2026-12-17|Proteínas|Salmão bits em cubos|16,200 kg|—
+Q|2026-12-17|Proteínas|Salmão fresco 2V cubos|24,300 kg|—
+Q|2026-12-17|Proteínas|Salmão fresco sashimi|5,000 kg|—
+R|2026-12-17|Proteínas|Atum apara|4,749|Anônimo|11:00|13:20|Kg com leitura incerta.
+R|2026-12-17|Proteínas|Atum em cubos|7|Anônimo|10:00|13:20|Anotado "7 kg". Início com leitura incerta.
+R|2026-12-17|Proteínas|Filé de frango grelhado em cubos|3,404|Anônimo|18:34|19:07|
+R|2026-12-17|Proteínas|Filé de frango grelhado em cubos onigiri|2,000|Anônimo|19:38|19:55|Início corrigido à mão.
+R|2026-12-17|Proteínas|Filé de frango grelhado fatiado|1,832|Anônimo|19:13|19:37|
+R|2026-12-17|Proteínas|Salmão bits apara|2,896|Anônimo|14:30|20:00|Feito ao mesmo tempo que o salmão bits em cubos.
+R|2026-12-17|Proteínas|Salmão bits em cubos|14,120|Anônimo|14:30|20:00|Feito ao mesmo tempo que a apara.
+Q|2026-12-17|Cozinha quente|Salmão assado|4,500 kg|1 × 4,500 kg
+Q|2026-12-17|Cozinha quente|Atum confitado|1,500 kg|1 × 1,500 kg
+Q|2026-12-17|Cozinha quente|Camarão temperado|7,200 kg|4 × 1,800 kg
+Q|2026-12-17|Cozinha quente|Cogumelo assado|2,600 kg|1 × 2,600 kg
+Q|2026-12-17|Cozinha quente|Abóbora assada|5,500 kg|2 × 2,750 kg
+Q|2026-12-17|Cozinha quente|Berinjela nasu|2,000 kg|1 × 2,000 kg
+Q|2026-12-17|Cozinha quente|Pangratatto|0,200 kg|1 × 200 g
+Q|2026-12-17|Cozinha quente|Tomate grape assado|0,700 kg|1 × 700 g
+R|2026-12-17|Cozinha quente|Salmão assado|5,822|Anônimo|19:53|20:22|
+R|2026-12-17|Cozinha quente|Atum confitado|2,566|Anônimo|17:25|18:30|Início corrigido à mão.
+R|2026-12-17|Cozinha quente|Camarão temperado|6,849|Anônimo|11:04|11:29|
+R|2026-12-17|Cozinha quente|Abóbora assada|2,422|Anônimo|17:05|17:33|
+R|2026-12-17|Cozinha quente|Pangratatto|1,034|Anônimo|18:35|19:01|
+R|2026-12-17|Cozinha quente|Tomate grape assado|1,358|Anônimo|19:27|20:00|
+Q|2026-12-17|Molhos|Molho shoyu clássico|1,200 kg|2 × 600 g
+Q|2026-12-17|Molhos|Molho caesar|1,400 kg|3 × 467 g
+Q|2026-12-17|Molhos|Coalhada temperada|1,000 kg|2 × 500 g
+Q|2026-12-17|Molhos|Couscous temperado|1,400 kg|1 × 1,400 kg
+R|2026-12-17|Molhos|Coalhada temperada|0,605|Anônimo|20:05|20:15|
+R|2026-12-17|Molhos|Couscous temperado|1,360|Anônimo|10:00|10:15|
+Q|2026-12-17|Hortifruti|Abóbora|4,200 kg|—
+Q|2026-12-17|Hortifruti|Alface americana|2,400 kg|24 bowls de 100 g
+Q|2026-12-17|Hortifruti|Berinjela|1,400 kg|—
+Q|2026-12-17|Hortifruti|Cebolinha|4,500 kg|—
+Q|2026-12-17|Hortifruti|Cenoura|0,700 kg|—
+Q|2026-12-17|Hortifruti|Manga|5,600 kg|—
+Q|2026-12-17|Hortifruti|Mix de folhas higienizada|5,500 kg|69 bowls de 80 g
+Q|2026-12-17|Hortifruti|Ovo de codorna ralado|2,400 kg|—
+Q|2026-12-17|Hortifruti|Pepino japonês|10,900 kg|—
+Q|2026-12-17|Hortifruti|Pepino japonês em cubos|1,400 kg|—
+Q|2026-12-17|Hortifruti|Queijo parmesão|0,300 kg|—
+Q|2026-12-17|Hortifruti|Repolho roxo|4,000 kg|—
+Q|2026-12-17|Hortifruti|Talo cebolinha|0,100 kg|—
+Q|2026-12-17|Hortifruti|Tomate cereja|10,300 kg|—
+Q|2026-12-17|Hortifruti|Pepino japonês drenado|8,200 kg|1 × 8,200 kg
+Q|2026-12-17|Hortifruti|Picles repolho roxo|5,900 kg|13 × 454 g
+R|2026-12-17|Hortifruti|Abóbora|4,000|Anônimo|14:30|15:00|
+R|2026-12-17|Hortifruti|Cebolinha|2,953|Anônimo|14:00|14:30|Kg com leitura incerta.
+R|2026-12-17|Hortifruti|Manga|2,000|Anônimo|10:18|10:30|Planejado corrigido à mão para 2,000 kg.
+R|2026-12-17|Hortifruti|Mix de folhas higienizada|5,500|Anônimo|14:15|15:45|
+R|2026-12-17|Hortifruti|Ovo de codorna ralado|1,082|Anônimo|12:30|13:00|
+R|2026-12-17|Hortifruti|Pepino japonês|10,185|Anônimo|17:00|17:20|
+R|2026-12-17|Hortifruti|Pepino japonês drenado|9,144|Anônimo|17:20|18:02|Anotado também "com molho 12,744".
+Q|2026-12-17|Recheios|Alho poró|0,500 kg|—
+Q|2026-12-17|Recheios|Cebola roxa|1,100 kg|—
+Q|2026-12-17|Recheios|Pasta de salmão|5,900 kg|23 × 257 g
+Q|2026-12-17|Recheios|Pasta de edamame|0,400 kg|1 × 400 g
+Q|2026-12-17|Recheios|Recheio atum spicy|9,700 kg|40 × 243 g
+Q|2026-12-17|Recheios|Recheio camarão tartar spicy|5,600 kg|31 × 181 g
+Q|2026-12-17|Recheios|Recheio cogumelo assado|3,800 kg|8 × 475 g
+Q|2026-12-17|Recheios|Recheio frango teriyaki|7,300 kg|17 × 429 g
+R|2026-12-17|Recheios|Alho poró|0,598|Anônimo|14:00|14:07|
+R|2026-12-17|Recheios|Cebola roxa|0,980|Anônimo|13:40|13:53|
+R|2026-12-17|Recheios|Recheio atum spicy|9,184|Anônimo|14:47|15:10|
+R|2026-12-17|Recheios|Recheio camarão tartar spicy|5,110|Anônimo|15:52|16:24|
+R|2026-12-17|Recheios|Recheio frango teriyaki|7,208|Anônimo|15:20|15:32|
 `;
-const HIST_VER=2; // aumente ao acrescentar linhas: navegadores que já abriram a ferramenta recebem só o que falta
+const HIST_VER=3; // aumente ao acrescentar linhas: navegadores que já abriram a ferramenta recebem só o que falta
 function hashTxt(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(36);}
 function carregarHistorico(){
   const T={};let nR=0,nP=0;const idsR=new Set(S.registros.map(r=>r.id)),idsP=new Set(S.plano.map(p=>p.id)),idsQ=new Set(S.planoPrep.map(p=>p.id));
@@ -2042,6 +2302,10 @@ function carregarHistorico(){
     if(f[0]==='R'){S.registros.push({id,data:f[1],tipo:'prep',praca:f[2],prep:f[3],kg:num(f[4]),pessoas:ps,inicio:f[6],fim:f[7],envio:'',obs:['Transcrito da foto da folha de PREPs.',f[8]].filter(Boolean).join(' '),hist:true});nR++;}
     ps.forEach(p=>garantirPessoa(p.nome,''));
   }
+  // linhas que saíram ou foram corrigidas no histórico deixam de existir no navegador (só itens vindos do histórico)
+  const vivos=new Set(HISTORICO.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>'h-'+hashTxt(l)));
+  const fica=x=>!x.hist||vivos.has(x.id);
+  S.registros=S.registros.filter(fica);S.plano=S.plano.filter(fica);S.planoPrep=S.planoPrep.filter(fica);
   // "Let" (09/12) é a Letícia: unifica o nome nos registros já salvos
   for(const r of S.registros)for(const p of r.pessoas||[])if(p.nome==='Let')p.nome='Letícia';
   S.pessoas=S.pessoas.filter(x=>x.nome!=='Let');garantirPessoa('Letícia','');
