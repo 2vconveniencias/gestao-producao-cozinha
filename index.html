@@ -182,7 +182,7 @@ details.tab-view summary{cursor:pointer;font-size:12px;font-weight:700;margin-to
       <label>Praça / posto<select id="pn-praca"></select></label>
       <label>De<input type="date" id="pn-de"></label>
       <label>Até<input type="date" id="pn-ate"></label>
-      <label class="chk" style="align-self:flex-end"><input type="checkbox" id="pn-desvio"> Desconsiderar dias fora do desvio médio</label>
+      <label>Desconsiderar dias<select id="pn-corte"><option value="">Nenhum (usar todos)</option><option value="dp">Fora de 1 desvio padrão (leve)</option><option value="dm">Fora do desvio médio (rigoroso)</option></select></label>
     </div>
   </div>
   <div id="pn-out"></div>
@@ -1149,7 +1149,8 @@ function renderPainel(){
     const vs=ds.map(d=>it.dia[d].v);const m0=med(vs);
     it.dm=vs.length>1?med(vs.map(v=>Math.abs(v-m0))):null; // desvio médio (média dos desvios absolutos)
     it.dp=vs.length>1?Math.sqrt(vs.reduce((t,v)=>t+(v-m0)**2,0)/(vs.length-1)):null; // desvio padrão amostral
-    it.fora=new Set(S.ui.pnDesvio&&it.dm?ds.filter(d=>Math.abs(it.dia[d].v-m0)>it.dm*1.000001):[]);
+    const lim=S.ui.pnCorte==='dp'?it.dp:S.ui.pnCorte==='dm'?it.dm:null;
+    it.fora=new Set(lim?ds.filter(d=>Math.abs(it.dia[d].v-m0)>lim*1.000001):[]);
     const usa=ds.filter(d=>!it.fora.has(d));it.ult=usa[usa.length-1];
     it.tot={...it.tot,v:med(usa.map(d=>it.dia[d].v))};
     const ant=med(usa.filter(d=>d!==it.ult).map(d=>it.dia[d].v));it.var=ant&&it.ult?(it.dia[it.ult].v/ant-1)*100:null;}
@@ -1177,15 +1178,15 @@ function renderPainel(){
   let pcAtual=null;
   for(const it of lista){
     if(!pc&&it.praca!==pcAtual){pcAtual=it.praca;h+=`<tr class="grp"><td colspan="${dias.length+(G==='prep'?8:6)}">${esc(pcAtual)}</td></tr>`;}
-    h+=`<tr class="it ${it.key===sel?'sel':''}" data-item="${esc(it.key)}"><td class="nm">${esc(it.nome)}</td>${dias.map(d=>{const a=it.dia[d];const fo=it.fora.has(d);return a?`<td class="c${fo?' fora':''}" style="${fo?'':corRitmo(a.v,it.tot.v)}" title="${fo?'Fora do desvio médio (não entra na média) · ':''}${esc(it.nome)} · ${fmtDataL(d)}: ${f(a.v)} ${un} · ${fmtN(a.q,dec)} ${G==='prep'?'kg':'un'} em ${a.m} min · ${a.n} registro(s)">${f(a.v)}${a.n>1?`<small>${a.n} reg.</small>`:''}</td>`:'<td class="c vz">·</td>';}).join('')}
+    h+=`<tr class="it ${it.key===sel?'sel':''}" data-item="${esc(it.key)}"><td class="nm">${esc(it.nome)}</td>${dias.map(d=>{const a=it.dia[d];const fo=it.fora.has(d);return a?`<td class="c${fo?' fora':''}" style="${fo?'':corRitmo(a.v,it.tot.v)}" title="${fo?'Fora do corte de desvio (não entra na média) · ':''}${esc(it.nome)} · ${fmtDataL(d)}: ${f(a.v)} ${un} · ${fmtN(a.q,dec)} ${G==='prep'?'kg':'un'} em ${a.m} min · ${a.n} registro(s)">${f(a.v)}${a.n>1?`<small>${a.n} reg.</small>`:''}</td>`:'<td class="c vz">·</td>';}).join('')}
       <td class="n"><b>${f(it.tot.v)}</b>${it.fora.size?`<small class="muted" style="display:block;font-size:10px">${it.fora.size} dia(s) fora</small>`:''}</td><td class="n">${it.dm==null?'<span class="muted small">—</span>':f(it.dm)}</td><td class="n">${it.dp==null?'<span class="muted small">—</span>':f(it.dp)}</td>${G==='prep'?(()=>{const o=tempoOrig(it.nome);return o?`<td class="n" title="Referência: ${esc(o.ref)}">${fmtN(o.v,o.v%1&&String(o.v).split('.')[1].length>1?2:1)}</td><td class="c" style="${corRitmo(it.tot.v,o.v)}" title="Média coletada ${f(it.tot.v)} kg/h contra ${fmtN(o.v,2)} kg/h originais">${sgn((it.tot.v/o.v-1)*100,0)}</td>`:'<td class="n muted small">—</td><td class="c vz">·</td>';})():''}<td class="n">${it.var==null?'<span class="muted small">só 1 dia</span>':sgn(it.var,0)}</td><td>${sparkline(dias,it.dia,it.tot.v)}</td></tr>`;}
-  h+=`</tbody></table></div><p class="note">Valor = ${G==='prep'?'kg feitos':'unidades'} ÷ horas do início ao fim, sem considerar quantas pessoas trabalharam. A "Média" do item é a média simples dos valores de cada dia (soma dos ${un} diários ÷ número de dias). "Desvio médio" = média das distâncias de cada dia até a média; "Desvio padrão" = desvio padrão amostral dos dias (ambos calculados com todos os dias do período). ${S.ui.pnDesvio?'Com "Desconsiderar dias fora do desvio médio" marcado, os dias que se afastam da média mais que o desvio médio aparecem riscados e não entram na média, na comparação com o original nem no "Último × antes". ':''}${G==='prep'?'"Tempo original" é a média geral de referência em kg/h; "Média × original" mostra quanto a média coletada no período está acima (azul, mais rápido) ou abaixo (laranja, mais lento) dela. ':''}"Último × antes" compara o último dia do item com a média dos dias anteriores no período. ${G==='montado'?'Nas duplas de poke (Philadelphia + Frango, Clássico + Salmão com Camarão), cada produto usa o tempo do bloco inteiro, então o un/h de cada um parece menor do que o da dupla somada.':'PREPs com nomes diferentes entre folhas para o mesmo preparo foram juntados (ex.: "Recheio onigiri frango teriyaki" = "Recheio frango teriyaki").'}</p></div>`;
+  h+=`</tbody></table></div><p class="note">Valor = ${G==='prep'?'kg feitos':'unidades'} ÷ horas do início ao fim, sem considerar quantas pessoas trabalharam. A "Média" do item é a média simples dos valores de cada dia (soma dos ${un} diários ÷ número de dias). "Desvio médio" = média das distâncias de cada dia até a média; "Desvio padrão" = desvio padrão amostral dos dias (ambos calculados com todos os dias do período). ${S.ui.pnCorte?`Com "Desconsiderar dias" em "${S.ui.pnCorte==='dp'?'fora de 1 desvio padrão':'fora do desvio médio'}", os dias que se afastam da média mais que ${S.ui.pnCorte==='dp'?'1 desvio padrão':'o desvio médio'} aparecem riscados e não entram na média, na comparação com o original nem no "Último × antes". `:''}${G==='prep'?'"Tempo original" é a média geral de referência em kg/h; "Média × original" mostra quanto a média coletada no período está acima (azul, mais rápido) ou abaixo (laranja, mais lento) dela. ':''}"Último × antes" compara o último dia do item com a média dos dias anteriores no período. ${G==='montado'?'Nas duplas de poke (Philadelphia + Frango, Clássico + Salmão com Camarão), cada produto usa o tempo do bloco inteiro, então o un/h de cada um parece menor do que o da dupla somada.':'PREPs com nomes diferentes entre folhas para o mesmo preparo foram juntados (ex.: "Recheio onigiri frango teriyaki" = "Recheio frango teriyaki").'}</p></div>`;
   // 3. detalhe do item
   const it=itens[sel];
   h+=`<div class="card" id="pn-det"><h2>${esc(it.nome)} · ${esc(it.praca)} · ${un} por dia</h2>`+
     lineChart({dias:Object.keys(it.dia).sort(),series:[{nome:it.nome,cor:COR[it.praca]||'#141414',vals:it.dia}],fmt:v=>f(v)+' '+un,ref:it.tot.v,refLabel:`média ${f(it.tot.v)} ${un}`,titulo:`${it.nome} por dia`})+
     `<h3>Registros</h3><div class="tw"><table><thead><tr><th>Dia</th><th>Horário</th><th class="n">${G==='prep'?'Kg':'Qtd'}</th><th class="n">Min</th><th class="n">${un}</th><th>Observação</th></tr></thead><tbody>`+
-    [...it.xs].sort((a,b)=>a.data.localeCompare(b.data)||(toMin(a.r.inicio)-toMin(b.r.inicio))).map(x=>`<tr><td>${DOW[dow(x.data)]} ${fmtData(x.data)}</td><td>${esc(x.r.inicio)}–${esc(x.r.fim)}${x.r.remessa?` <span class="tag-small">${x.r.remessa}º lote</span>`:''}${x.dupla?' <span class="tag-small">dupla</span>':''}</td><td class="n">${fmtN(x.qtd,G==='prep'?3:0)}</td><td class="n">${x.dur}</td><td class="n"><b>${f(x.v)}</b></td><td class="small muted">${it.fora.has(x.data)?'<b>Fora do desvio médio: não entra na média.</b> ':''}${esc(x.r.obs||'')}</td></tr>`).join('')+
+    [...it.xs].sort((a,b)=>a.data.localeCompare(b.data)||(toMin(a.r.inicio)-toMin(b.r.inicio))).map(x=>`<tr><td>${DOW[dow(x.data)]} ${fmtData(x.data)}</td><td>${esc(x.r.inicio)}–${esc(x.r.fim)}${x.r.remessa?` <span class="tag-small">${x.r.remessa}º lote</span>`:''}${x.dupla?' <span class="tag-small">dupla</span>':''}</td><td class="n">${fmtN(x.qtd,G==='prep'?3:0)}</td><td class="n">${x.dur}</td><td class="n"><b>${f(x.v)}</b></td><td class="small muted">${it.fora.has(x.data)?'<b>Fora do corte de desvio: não entra na média.</b> ':''}${esc(x.r.obs||'')}</td></tr>`).join('')+
     '</tbody></table></div></div>';
   $('#pn-out').innerHTML=h;ligarCharts($('#pn-out'));
 }
@@ -1193,8 +1194,9 @@ function initPainel(){
   $('#pn-grupo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.ui.pnGrupo=b.dataset.v;S.ui.pnPraca='';S.ui.pnItem='';salvar();renderPainel();});
   $('#pn-praca').addEventListener('change',e=>{S.ui.pnPraca=e.target.value;S.ui.pnItem='';salvar();renderPainel();});
   ['#pn-de','#pn-ate'].forEach(s=>$(s).addEventListener('change',renderPainel));
-  $('#pn-desvio').checked=!!S.ui.pnDesvio;
-  $('#pn-desvio').addEventListener('change',e=>{S.ui.pnDesvio=e.target.checked;salvar();renderPainel();});
+  if(S.ui.pnCorte===undefined){S.ui.pnCorte='dp';delete S.ui.pnDesvio;} // padrão: corte leve
+  $('#pn-corte').value=S.ui.pnCorte||'';
+  $('#pn-corte').addEventListener('change',e=>{S.ui.pnCorte=e.target.value;salvar();renderPainel();});
   $('#pn-out').addEventListener('click',e=>{const tr=e.target.closest('tr[data-item]');if(!tr)return;S.ui.pnItem=tr.dataset.item;salvar();renderPainel();$('#pn-det').scrollIntoView({behavior:'smooth',block:'start'});});
 }
 
