@@ -1141,7 +1141,11 @@ function renderPainel(){
   // itens
   const itens={};for(const o of obs){const it=(itens[o.key]=itens[o.key]||{key:o.key,nome:o.nome,praca:o.praca,xs:[]});it.xs.push(o);it.praca=o.praca;}
   for(const it of Object.values(itens)){it.tot=agrega(it.xs);it.dia={};for(const d of dias){const a=agrega(it.xs.filter(x=>x.data===d));if(a)it.dia[d]=a;}
-    const ds=Object.keys(it.dia).sort();it.ult=ds[ds.length-1];const ant=agrega(it.xs.filter(x=>x.data!==it.ult));it.var=ant&&it.ult?(it.dia[it.ult].v/ant.v-1)*100:null;}
+    const ds=Object.keys(it.dia).sort();it.ult=ds[ds.length-1];
+    // média do item = média simples do kg/h (ou un/h) de cada dia
+    const med=arr=>arr.length?arr.reduce((t,x)=>t+x,0)/arr.length:null;
+    it.tot={...it.tot,v:med(ds.map(d=>it.dia[d].v))};
+    const ant=med(ds.filter(d=>d!==it.ult).map(d=>it.dia[d].v));it.var=ant&&it.ult?(it.dia[it.ult].v/ant-1)*100:null;}
   const ordemPc=[...lugares,...extras];
   const lista=Object.values(itens).sort((a,b)=>ordemPc.indexOf(a.praca)-ordemPc.indexOf(b.praca)||(G==='montado'?PRODUTOS.findIndex(p=>p.id===a.key)-PRODUTOS.findIndex(p=>p.id===b.key):a.nome.localeCompare(b.nome,'pt-BR')));
   let sel=S.ui.pnItem&&itens[S.ui.pnItem]?S.ui.pnItem:lista[0].key;S.ui.pnItem=sel;
@@ -1168,7 +1172,7 @@ function renderPainel(){
     if(!pc&&it.praca!==pcAtual){pcAtual=it.praca;h+=`<tr class="grp"><td colspan="${dias.length+(G==='prep'?6:4)}">${esc(pcAtual)}</td></tr>`;}
     h+=`<tr class="it ${it.key===sel?'sel':''}" data-item="${esc(it.key)}"><td class="nm">${esc(it.nome)}</td>${dias.map(d=>{const a=it.dia[d];return a?`<td class="c" style="${corRitmo(a.v,it.tot.v)}" title="${esc(it.nome)} · ${fmtDataL(d)}: ${f(a.v)} ${un} · ${fmtN(a.q,dec)} ${G==='prep'?'kg':'un'} em ${a.m} min · ${a.n} registro(s)">${f(a.v)}${a.n>1?`<small>${a.n} reg.</small>`:''}</td>`:'<td class="c vz">·</td>';}).join('')}
       <td class="n"><b>${f(it.tot.v)}</b></td>${G==='prep'?(()=>{const o=tempoOrig(it.nome);return o?`<td class="n" title="Referência: ${esc(o.ref)}">${fmtN(o.v,o.v%1&&String(o.v).split('.')[1].length>1?2:1)}</td><td class="c" style="${corRitmo(it.tot.v,o.v)}" title="Média coletada ${f(it.tot.v)} kg/h contra ${fmtN(o.v,2)} kg/h originais">${sgn((it.tot.v/o.v-1)*100,0)}</td>`:'<td class="n muted small">—</td><td class="c vz">·</td>';})():''}<td class="n">${it.var==null?'<span class="muted small">só 1 dia</span>':sgn(it.var,0)}</td><td>${sparkline(dias,it.dia,it.tot.v)}</td></tr>`;}
-  h+=`</tbody></table></div><p class="note">Valor = ${G==='prep'?'kg feitos':'unidades'} ÷ horas do início ao fim, sem considerar quantas pessoas trabalharam. ${G==='prep'?'"Tempo original" é a média geral de referência em kg/h; "Média × original" mostra quanto a média coletada no período está acima (azul, mais rápido) ou abaixo (laranja, mais lento) dela. ':''}"Último × antes" compara o último dia do item com a média dos dias anteriores no período. ${G==='montado'?'Nas duplas de poke (Philadelphia + Frango, Clássico + Salmão com Camarão), cada produto usa o tempo do bloco inteiro, então o un/h de cada um parece menor do que o da dupla somada.':'PREPs com nomes diferentes entre folhas para o mesmo preparo foram juntados (ex.: "Recheio onigiri frango teriyaki" = "Recheio frango teriyaki").'}</p></div>`;
+  h+=`</tbody></table></div><p class="note">Valor = ${G==='prep'?'kg feitos':'unidades'} ÷ horas do início ao fim, sem considerar quantas pessoas trabalharam. A "Média" do item é a média simples dos valores de cada dia (soma dos ${un} diários ÷ número de dias). ${G==='prep'?'"Tempo original" é a média geral de referência em kg/h; "Média × original" mostra quanto a média coletada no período está acima (azul, mais rápido) ou abaixo (laranja, mais lento) dela. ':''}"Último × antes" compara o último dia do item com a média dos dias anteriores no período. ${G==='montado'?'Nas duplas de poke (Philadelphia + Frango, Clássico + Salmão com Camarão), cada produto usa o tempo do bloco inteiro, então o un/h de cada um parece menor do que o da dupla somada.':'PREPs com nomes diferentes entre folhas para o mesmo preparo foram juntados (ex.: "Recheio onigiri frango teriyaki" = "Recheio frango teriyaki").'}</p></div>`;
   // 3. detalhe do item
   const it=itens[sel];
   h+=`<div class="card" id="pn-det"><h2>${esc(it.nome)} · ${esc(it.praca)} · ${un} por dia</h2>`+
