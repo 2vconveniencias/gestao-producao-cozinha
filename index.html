@@ -1089,6 +1089,31 @@ function initEvolucao(){['#ev-de','#ev-ate','#ev-prod','#ev-pessoa'].forEach(s=>
 /* ================= PAINEL DE TEMPOS (sem pessoas) ================= */
 const PAL=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17'];
 function agrega(xs){let q=0,m=0;const ids=new Set();for(const x of xs){q+=x.qtd;m+=x.dur;ids.add(x.r.id);}return m>0?{v:q/m*60,n:ids.size,q,m}:null;}
+// tempos originais (média geral de referência, kg/h), por nome de PREP na folha
+const TEMPO_ORIG_LISTA=[
+ ['Queijo parmesão',0.7,'Queijo parmesão (processamento)'],['Queijo parmesão ralado',0.7,'Queijo parmesão (processamento)'],
+ ['Salmão fresco sashimi',0.9,'Salmão sashimi'],['Salmão fresco limpo sashimi',0.9,'Salmão sashimi'],
+ ['Tomate cereja',0.9,'Tomate cereja'],['Cenoura',1.1,'Cenoura'],['Cenoura limpa',1.1,'Cenoura'],
+ ['Cebolinha',1.2,'Cebolinha'],['Cebolinha limpa',1.2,'Cebolinha'],['Abóbora',1.7,'Abóbora'],['Abóbora limpa',1.7,'Abóbora'],
+ ['Mix de folhas higienizada',1.8,'Mix de folhas (porcionamento, por kg)'],['Filé de frango grelhado fatiado',1.9,'Frango fatiado'],
+ ['Manga',2.1,'Manga'],['Picles repolho roxo',2.3,'Picles de repolho'],['Couscous temperado',2.4,'Receita couscus'],
+ ['Pepino japonês em cubos',2.7,'Pepino em cubos'],['Pepino japonês limpo cubos',2.7,'Pepino em cubos'],
+ ['Berinjela',3.114,'Berinjela'],['Berinjela limpa',3.114,'Berinjela'],['Pasta de edamame',3.3,'Mistura pasta de edamame'],
+ ['Cebola roxa',3.3,'Cebola'],['Recheio hand roll camarão spicy',3.4,'Mistura recheio handroll camarão'],
+ ['Molho caesar',3.6,'Molho caesar'],['Molho pesto',3.6,'Molho pesto'],['Alface americana',3.6,'Alface americana (porcionamento)'],
+ ['Alface americana porcionada',3.6,'Alface americana (porcionamento)'],['Filé de frango grelhado em cubos onigiri',4,'Frango cubo onigiri'],
+ ['Ovo de codorna ralado',4.1,'Ovo de codorna'],['Recheio camarão tartar spicy',4.3,'Camarão recheio onigiri'],
+ ['Salmão bits em cubos',5.1,'Bits salmão'],['Salmão fresco 2V cubos',5.4,'Salmão apara + cubo'],['Salmão fresco apara',5.4,'Salmão apara + cubo'],
+ ['Recheio Philadelphia maki',6,'Mistura recheio handroll Philadelphia'],['Coalhada temperada',6.8,'Receita coalhada'],
+ ['Recheio pasta de atum',6.8,'Pasta de atum'],['Atum em cubos',7.1,'Atum em cubos'],['Recheio cogumelo assado',7.74,'Mistura recheio onigiri cogumelo'],
+ ['Molho shoyu clássico',8.1,'Molho clássico'],['Arroz shari',30,'Preparo arroz shari'],['Maionese base leite',11.8,'Maionese base leite'],
+ ['Recheio atum spicy',12.1,'Recheio de atum spicy'],['Sunomono',12.1,'Sunomono'],['Maionese tahine',13,'Maionese tahine'],
+ ['Pasta de salmão',13.5,'Receita pasta de salmão'],['Porcionamento arroz onigiri',13.7,'Arroz onigiri (porcionamento)'],
+ ['Maionese katsuobushi',14.4,'Maionese katsuobushi'],['Porcionamento arroz bowl',16.3,'Arroz bowl (porcionamento)'],
+ ['Maionese picante',22.1,'Maionese spicy'],['Camarão temperado',27,'Camarão'],
+ ['Recheio Philadelphia onigiri',29.5,'Mistura recheio onigiri Philadelphia'],['Recheio frango teriyaki',64.7,'Mistura recheio onigiri frango']];
+const TEMPO_ORIG={};for(const[n,v,ref]of TEMPO_ORIG_LISTA)TEMPO_ORIG[norm(n)]={v,ref};
+const tempoOrig=nome=>TEMPO_ORIG[norm(nome)]||null;
 function corRitmo(v,media){if(v==null||!media)return'';const t=Math.max(-1,Math.min(1,(v/media-1)/0.35));
   return`background:${t>=0?`rgba(37,125,224,${(t*0.42).toFixed(3)})`:`rgba(244,114,48,${(-t*0.42).toFixed(3)})`}`;}
 function sparkline(dias,vals,media){const pts=dias.map((d,i)=>[i,vals[d]?.v]).filter(p=>p[1]!=null);if(pts.length<2)return'';
@@ -1137,13 +1162,13 @@ function renderPainel(){
   // 2. tabela item x dia
   h+=`<div class="card"><h2>${G==='prep'?'Cada PREP · kg/h por dia':'Cada prato · un/h por dia'} <span>clique em uma linha para ver o detalhe</span></h2>
     <div class="legend"><span><i style="background:rgba(37,125,224,.42)"></i>acima da média do item (mais rápido)</span><span><i style="background:rgba(244,114,48,.42)"></i>abaixo da média do item (mais lento)</span><span><i class="ln" style="background:#9c1f17"></i>média do item na minilinha</span></div>
-    <div class="tw"><table class="ht"><thead><tr><th>${G==='prep'?'PREP':'Prato'}</th>${dias.map(d=>`<th class="n">${DOW[dow(d)]}<br>${fmtData(d)}</th>`).join('')}<th class="n">Média</th><th class="n">Último × antes</th><th>Evolução</th></tr></thead><tbody>`;
+    <div class="tw"><table class="ht"><thead><tr><th>${G==='prep'?'PREP':'Prato'}</th>${dias.map(d=>`<th class="n">${DOW[dow(d)]}<br>${fmtData(d)}</th>`).join('')}<th class="n">Média</th>${G==='prep'?'<th class="n">Tempo original</th><th class="n">Média × original</th>':''}<th class="n">Último × antes</th><th>Evolução</th></tr></thead><tbody>`;
   let pcAtual=null;
   for(const it of lista){
-    if(!pc&&it.praca!==pcAtual){pcAtual=it.praca;h+=`<tr class="grp"><td colspan="${dias.length+4}">${esc(pcAtual)}</td></tr>`;}
+    if(!pc&&it.praca!==pcAtual){pcAtual=it.praca;h+=`<tr class="grp"><td colspan="${dias.length+(G==='prep'?6:4)}">${esc(pcAtual)}</td></tr>`;}
     h+=`<tr class="it ${it.key===sel?'sel':''}" data-item="${esc(it.key)}"><td class="nm">${esc(it.nome)}</td>${dias.map(d=>{const a=it.dia[d];return a?`<td class="c" style="${corRitmo(a.v,it.tot.v)}" title="${esc(it.nome)} · ${fmtDataL(d)}: ${f(a.v)} ${un} · ${fmtN(a.q,dec)} ${G==='prep'?'kg':'un'} em ${a.m} min · ${a.n} registro(s)">${f(a.v)}${a.n>1?`<small>${a.n} reg.</small>`:''}</td>`:'<td class="c vz">·</td>';}).join('')}
-      <td class="n"><b>${f(it.tot.v)}</b></td><td class="n">${it.var==null?'<span class="muted small">só 1 dia</span>':sgn(it.var,0)}</td><td>${sparkline(dias,it.dia,it.tot.v)}</td></tr>`;}
-  h+=`</tbody></table></div><p class="note">Valor = ${G==='prep'?'kg feitos':'unidades'} ÷ horas do início ao fim, sem considerar quantas pessoas trabalharam. "Último × antes" compara o último dia do item com a média dos dias anteriores no período. ${G==='montado'?'Nas duplas de poke (Philadelphia + Frango, Clássico + Salmão com Camarão), cada produto usa o tempo do bloco inteiro, então o un/h de cada um parece menor do que o da dupla somada.':'PREPs com nomes diferentes entre folhas para o mesmo preparo foram juntados (ex.: "Recheio onigiri frango teriyaki" = "Recheio frango teriyaki").'}</p></div>`;
+      <td class="n"><b>${f(it.tot.v)}</b></td>${G==='prep'?(()=>{const o=tempoOrig(it.nome);return o?`<td class="n" title="Referência: ${esc(o.ref)}">${fmtN(o.v,o.v%1&&String(o.v).split('.')[1].length>1?2:1)}</td><td class="c" style="${corRitmo(it.tot.v,o.v)}" title="Média coletada ${f(it.tot.v)} kg/h contra ${fmtN(o.v,2)} kg/h originais">${sgn((it.tot.v/o.v-1)*100,0)}</td>`:'<td class="n muted small">—</td><td class="c vz">·</td>';})():''}<td class="n">${it.var==null?'<span class="muted small">só 1 dia</span>':sgn(it.var,0)}</td><td>${sparkline(dias,it.dia,it.tot.v)}</td></tr>`;}
+  h+=`</tbody></table></div><p class="note">Valor = ${G==='prep'?'kg feitos':'unidades'} ÷ horas do início ao fim, sem considerar quantas pessoas trabalharam. ${G==='prep'?'"Tempo original" é a média geral de referência em kg/h; "Média × original" mostra quanto a média coletada no período está acima (azul, mais rápido) ou abaixo (laranja, mais lento) dela. ':''}"Último × antes" compara o último dia do item com a média dos dias anteriores no período. ${G==='montado'?'Nas duplas de poke (Philadelphia + Frango, Clássico + Salmão com Camarão), cada produto usa o tempo do bloco inteiro, então o un/h de cada um parece menor do que o da dupla somada.':'PREPs com nomes diferentes entre folhas para o mesmo preparo foram juntados (ex.: "Recheio onigiri frango teriyaki" = "Recheio frango teriyaki").'}</p></div>`;
   // 3. detalhe do item
   const it=itens[sel];
   h+=`<div class="card" id="pn-det"><h2>${esc(it.nome)} · ${esc(it.praca)} · ${un} por dia</h2>`+
