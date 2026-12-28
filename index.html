@@ -153,6 +153,7 @@ details.tab-view summary{cursor:pointer;font-size:12px;font-weight:700;margin-to
   .chart .tip{display:none!important}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+#pn-det{scroll-margin-top:110px}.pn-escolha{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:12px}.pn-escolha label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;flex:1 1 260px}.pn-escolha select{font-size:15px;padding:8px}
 </style>
 </head>
 <body>
@@ -1171,8 +1172,18 @@ function renderPainel(){
   h+=`<div class="card"><h2>${G==='prep'?'PREPs · kg por hora de linha, por posto':'Montados · unidades por hora de linha, por praça'}</h2>`+
     lineChart({dias,series,fmt:v=>f(v),titulo:`${un} por dia`})+
     `<p class="note">Cada ponto = soma ${G==='prep'?'dos kg':'das unidades'} do dia ÷ soma das horas de linha (início → fim de cada registro) ${pc?'de '+esc(pc):'do grupo'}. O total muda com a mistura de ${G==='prep'?'preparos':'pratos'} do dia: para comparar dias, use a tabela por item abaixo.</p></div>`;
+  // 2. gráfico do item escolhido (fica acima da tabela)
+  const it=itens[sel];
+  const opts=ordemPc.filter(p=>lista.some(x=>x.praca===p)).map(p=>`<optgroup label="${esc(p)}">${lista.filter(x=>x.praca===p).map(x=>`<option value="${esc(x.key)}" ${x.key===sel?'selected':''}>${esc(x.nome)}</option>`).join('')}</optgroup>`).join('');
+  const iSel=lista.findIndex(x=>x.key===sel);
+  let hDet=`<div class="card" id="pn-det"><div class="pn-escolha no-print"><label>${G==='prep'?'PREP':'Prato'} do gráfico<select id="pn-item">${opts}</select></label><button type="button" data-pn-nav="-1" ${iSel<=0?'disabled':''}>◀ Anterior</button><button type="button" data-pn-nav="1" ${iSel>=lista.length-1?'disabled':''}>Próximo ▶</button></div><h2>${esc(it.nome)} · ${esc(it.praca)} · ${un} por dia</h2>`+
+    lineChart({dias:Object.keys(it.dia).sort(),series:[{nome:it.nome,cor:COR[it.praca]||'#141414',vals:it.dia}],fmt:v=>f(v)+' '+un,ref:it.tot.v,refLabel:`média ${f(it.tot.v)} ${un}`,titulo:`${it.nome} por dia`})+'</div>';
+  const hRegs=`<div class="card"><h2>Registros de ${esc(it.nome)}</h2><div class="tw"><table><thead><tr><th>Dia</th><th>Horário</th><th class="n">${G==='prep'?'Kg':'Qtd'}</th><th class="n">Min</th><th class="n">${un}</th><th>Observação</th></tr></thead><tbody>`+
+    [...it.xs].sort((a,b)=>a.data.localeCompare(b.data)||(toMin(a.r.inicio)-toMin(b.r.inicio))).map(x=>`<tr><td>${DOW[dow(x.data)]} ${fmtData(x.data)}</td><td>${esc(x.r.inicio)}–${esc(x.r.fim)}${x.r.remessa?` <span class="tag-small">${x.r.remessa}º lote</span>`:''}${x.dupla?' <span class="tag-small">dupla</span>':''}</td><td class="n">${fmtN(x.qtd,G==='prep'?3:0)}</td><td class="n">${x.dur}</td><td class="n"><b>${f(x.v)}</b></td><td class="small muted">${it.fora.has(x.data)?'<b>Fora do corte de desvio: não entra na média.</b> ':''}${esc(x.r.obs||'')}</td></tr>`).join('')+
+    '</tbody></table></div></div>';
+  h+=hDet;
   // 2. tabela item x dia
-  h+=`<div class="card"><h2>${G==='prep'?'Cada PREP · kg/h por dia':'Cada prato · un/h por dia'} <span>clique em uma linha para ver o detalhe</span></h2>
+  h+=`<div class="card"><h2>${G==='prep'?'Cada PREP · kg/h por dia':'Cada prato · un/h por dia'} <span>clique em uma linha para ver o gráfico dela acima</span></h2>
     <div class="legend"><span><i style="background:rgba(37,125,224,.42)"></i>acima da média do item (mais rápido)</span><span><i style="background:rgba(244,114,48,.42)"></i>abaixo da média do item (mais lento)</span><span><i class="ln" style="background:#9c1f17"></i>média do item na minilinha</span></div>
     <div class="tw"><table class="ht"><thead><tr><th>${G==='prep'?'PREP':'Prato'}</th>${dias.map(d=>`<th class="n">${DOW[dow(d)]}<br>${fmtData(d)}</th>`).join('')}<th class="n">Média</th><th class="n">Desvio médio</th><th class="n">Desvio padrão</th>${G==='prep'?'<th class="n">Tempo original</th><th class="n">Média × original</th>':''}<th class="n">Último × antes</th><th>Evolução</th></tr></thead><tbody>`;
   let pcAtual=null;
@@ -1181,13 +1192,7 @@ function renderPainel(){
     h+=`<tr class="it ${it.key===sel?'sel':''}" data-item="${esc(it.key)}"><td class="nm">${esc(it.nome)}</td>${dias.map(d=>{const a=it.dia[d];const fo=it.fora.has(d);return a?`<td class="c${fo?' fora':''}" style="${fo?'':corRitmo(a.v,it.tot.v)}" title="${fo?'Fora do corte de desvio (não entra na média) · ':''}${esc(it.nome)} · ${fmtDataL(d)}: ${f(a.v)} ${un} · ${fmtN(a.q,dec)} ${G==='prep'?'kg':'un'} em ${a.m} min · ${a.n} registro(s)">${f(a.v)}${a.n>1?`<small>${a.n} reg.</small>`:''}</td>`:'<td class="c vz">·</td>';}).join('')}
       <td class="n"><b>${f(it.tot.v)}</b>${it.fora.size?`<small class="muted" style="display:block;font-size:10px">${it.fora.size} dia(s) fora</small>`:''}</td><td class="n">${it.dm==null?'<span class="muted small">—</span>':f(it.dm)}</td><td class="n">${it.dp==null?'<span class="muted small">—</span>':f(it.dp)}</td>${G==='prep'?(()=>{const o=tempoOrig(it.nome);return o?`<td class="n" title="Referência: ${esc(o.ref)}">${fmtN(o.v,o.v%1&&String(o.v).split('.')[1].length>1?2:1)}</td><td class="c" style="${corRitmo(it.tot.v,o.v)}" title="Média coletada ${f(it.tot.v)} kg/h contra ${fmtN(o.v,2)} kg/h originais">${sgn((it.tot.v/o.v-1)*100,0)}</td>`:'<td class="n muted small">—</td><td class="c vz">·</td>';})():''}<td class="n">${it.var==null?'<span class="muted small">só 1 dia</span>':sgn(it.var,0)}</td><td>${sparkline(dias,it.dia,it.tot.v)}</td></tr>`;}
   h+=`</tbody></table></div><p class="note">Valor = ${G==='prep'?'kg feitos':'unidades'} ÷ horas do início ao fim, sem considerar quantas pessoas trabalharam. A "Média" do item é a média simples dos valores de cada dia (soma dos ${un} diários ÷ número de dias). "Desvio médio" = média das distâncias de cada dia até a média; "Desvio padrão" = desvio padrão amostral dos dias (ambos calculados com todos os dias do período). ${S.ui.pnCorte?`Com "Desconsiderar dias" em "${S.ui.pnCorte==='dp'?'fora de 1 desvio padrão':'fora do desvio médio'}", os dias que se afastam da média mais que ${S.ui.pnCorte==='dp'?'1 desvio padrão':'o desvio médio'} aparecem riscados e não entram na média, na comparação com o original nem no "Último × antes". `:''}${G==='prep'?'"Tempo original" é a média geral de referência em kg/h; "Média × original" mostra quanto a média coletada no período está acima (azul, mais rápido) ou abaixo (laranja, mais lento) dela. ':''}"Último × antes" compara o último dia do item com a média dos dias anteriores no período. ${G==='montado'?'Nas duplas de poke (Philadelphia + Frango, Clássico + Salmão com Camarão), cada produto usa o tempo do bloco inteiro, então o un/h de cada um parece menor do que o da dupla somada.':'PREPs com nomes diferentes entre folhas para o mesmo preparo foram juntados (ex.: "Recheio onigiri frango teriyaki" = "Recheio frango teriyaki").'}</p></div>`;
-  // 3. detalhe do item
-  const it=itens[sel];
-  h+=`<div class="card" id="pn-det"><h2>${esc(it.nome)} · ${esc(it.praca)} · ${un} por dia</h2>`+
-    lineChart({dias:Object.keys(it.dia).sort(),series:[{nome:it.nome,cor:COR[it.praca]||'#141414',vals:it.dia}],fmt:v=>f(v)+' '+un,ref:it.tot.v,refLabel:`média ${f(it.tot.v)} ${un}`,titulo:`${it.nome} por dia`})+
-    `<h3>Registros</h3><div class="tw"><table><thead><tr><th>Dia</th><th>Horário</th><th class="n">${G==='prep'?'Kg':'Qtd'}</th><th class="n">Min</th><th class="n">${un}</th><th>Observação</th></tr></thead><tbody>`+
-    [...it.xs].sort((a,b)=>a.data.localeCompare(b.data)||(toMin(a.r.inicio)-toMin(b.r.inicio))).map(x=>`<tr><td>${DOW[dow(x.data)]} ${fmtData(x.data)}</td><td>${esc(x.r.inicio)}–${esc(x.r.fim)}${x.r.remessa?` <span class="tag-small">${x.r.remessa}º lote</span>`:''}${x.dupla?' <span class="tag-small">dupla</span>':''}</td><td class="n">${fmtN(x.qtd,G==='prep'?3:0)}</td><td class="n">${x.dur}</td><td class="n"><b>${f(x.v)}</b></td><td class="small muted">${it.fora.has(x.data)?'<b>Fora do corte de desvio: não entra na média.</b> ':''}${esc(x.r.obs||'')}</td></tr>`).join('')+
-    '</tbody></table></div></div>';
+  h+=hRegs;
   $('#pn-out').innerHTML=h;ligarCharts($('#pn-out'));
 }
 function initPainel(){
@@ -1197,6 +1202,8 @@ function initPainel(){
   if(S.ui.pnCorte===undefined){S.ui.pnCorte='dp';delete S.ui.pnDesvio;} // padrão: corte leve
   $('#pn-corte').value=S.ui.pnCorte||'';
   $('#pn-corte').addEventListener('change',e=>{S.ui.pnCorte=e.target.value;salvar();renderPainel();});
+  $('#pn-out').addEventListener('change',e=>{if(e.target.id!=='pn-item')return;S.ui.pnItem=e.target.value;salvar();renderPainel();$('#pn-det').scrollIntoView({block:'start'});});
+  $('#pn-out').addEventListener('click',e=>{const nb=e.target.closest('[data-pn-nav]');if(!nb)return;const ks=[...$('#pn-item').options].map(o=>o.value);const i=ks.indexOf(S.ui.pnItem)+(+nb.dataset.pnNav);if(i<0||i>=ks.length)return;S.ui.pnItem=ks[i];salvar();renderPainel();$('#pn-det').scrollIntoView({block:'start'});});
   $('#pn-out').addEventListener('click',e=>{const tr=e.target.closest('tr[data-item]');if(!tr)return;S.ui.pnItem=tr.dataset.item;salvar();renderPainel();$('#pn-det').scrollIntoView({behavior:'smooth',block:'start'});});
 }
 
